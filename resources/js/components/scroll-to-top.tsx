@@ -7,11 +7,7 @@ const ScrollToTop = () => {
 
     useEffect(() => {
         const toggleVisibility = () => {
-            if (window.pageYOffset > 300) {
-                setIsVisible(true);
-            } else {
-                setIsVisible(false);
-            }
+            setIsVisible(window.pageYOffset > 400);
         };
 
         window.addEventListener('scroll', toggleVisibility);
@@ -19,29 +15,26 @@ const ScrollToTop = () => {
     }, []);
 
     const scrollToTop = () => {
-        window.scrollTo({
-            top: 0,
-            behavior: 'smooth',
-        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     return (
         <AnimatePresence>
             {isVisible && (
                 <motion.button
-                    initial={{ opacity: 0, scale: 0 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0 }}
-                    whileHover={{ scale: 1.1, y: -5 }}
-                    whileTap={{ scale: 0.9 }}
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 12 }}
+                    transition={{ duration: 0.25 }}
                     onClick={scrollToTop}
-                    className="fixed bottom-8 right-8 w-12 h-12 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-full flex items-center justify-center text-white shadow-lg hover:shadow-xl hover:shadow-cyan-500/25 transition-all duration-300 z-40"
+                    className="fixed right-6 bottom-6 z-40 flex h-11 w-11 items-center justify-center border border-[var(--ink)]/15 bg-[var(--surface)] text-[var(--ink)] transition-colors hover:bg-[var(--cta)] hover:text-[var(--cta-text)]"
+                    aria-label="Voltar ao topo"
                 >
-                    <ArrowUp className="w-6 h-6" />
+                    <ArrowUp className="h-5 w-5" />
                 </motion.button>
             )}
         </AnimatePresence>
     );
 };
 
-export default ScrollToTop; 
+export default ScrollToTop;

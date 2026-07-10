@@ -1,521 +1,372 @@
 import { motion } from 'framer-motion';
-import { TypeAnimation } from 'react-type-animation';
-import { useState, useEffect } from 'react';
-import { 
-    Github, 
-    Linkedin, 
-    Mail, 
-    Code, 
-    Database, 
-    Globe, 
-    Smartphone,
-    ArrowRight,
-    ExternalLink
-} from 'lucide-react';
+import { ArrowUpRight, Github, Linkedin, Mail } from 'lucide-react';
 import PortfolioNav from '../components/portfolio-nav';
-import ParticlesBackground from '../components/particles-background';
 import SmoothScroll from '../components/smooth-scroll';
-import LoadingScreen from '../components/loading-screen';
 import ScrollToTop from '../components/scroll-to-top';
 
 interface Project {
     id: number;
     title: string;
     description: string;
-    image: string;
     technologies: string[];
-    link: string;
-    github?: string;
-}
-
-interface Skill {
-    name: string;
-    icon: React.ReactNode;
-    level: 'Avançado' | 'Intermediário' | 'Básico';
-    experience: string;
+    company?: string;
 }
 
 const projects: Project[] = [
     {
         id: 1,
-        title: "Sistema de Agendamento Online",
-        description: "Sistema completo para clínicas médicas com agendamento online, gestão de pacientes, histórico médico e notificações automáticas",
-        image: "/images/project1.jpg",
-        technologies: ["React", "Laravel", "MySQL", "WebSocket", "API REST"],
-        link: "",
-        github: ""
+        title: 'Sistema de Agendamento Online',
+        description:
+            'Plataforma para clínicas com agendamento, gestão de pacientes, histórico médico e notificações automáticas.',
+        technologies: ['React', 'Laravel', 'MySQL', 'WebSocket'],
     },
     {
         id: 2,
-        title: "Plataforma de Eventos Online",
-        description: "Sistema de eventos online e presenciais com integração ao gateway de pagamento Asaas, gestão de ingressos e streaming ao vivo",
-        image: "/images/project2.jpg",
-        technologies: ["React", "Node.js", "Socket.io", "Asaas API", "WebRTC"],
-        link: "",
-        github: ""
+        title: 'Plataforma de Eventos',
+        description:
+            'Eventos online e presenciais com gateway Asaas, gestão de ingressos e streaming ao vivo.',
+        technologies: ['React', 'Node.js', 'Socket.io', 'WebRTC'],
     },
     {
         id: 3,
-        title: "Streaming de Cursos",
-        description: "Plataforma de streaming educacional com sistema de assinaturas, progresso do aluno, certificados e conteúdo em vídeo",
-        image: "/images/project3.jpg",
-        technologies: ["React", "Laravel", "MySQL", "Video Streaming", "AWS S3"],
-        link: "",
-        github: ""
+        title: 'Streaming de Cursos',
+        description:
+            'Plataforma educacional com assinaturas, progresso do aluno, certificados e vídeo sob demanda.',
+        technologies: ['React', 'Laravel', 'MySQL', 'AWS S3'],
     },
     {
         id: 4,
-        title: "Sistema Imobiliário",
-        description: "Sistema completo de compra e venda de imóveis com cadastro de propriedades, busca avançada e gestão de clientes",
-        image: "/images/project4.jpg",
-        technologies: ["React", "Laravel", "MySQL", "Geolocalização", "API REST"],
-        link: "",
-        github: ""
+        title: 'Sistema Imobiliário',
+        description:
+            'Compra e venda de imóveis com cadastro, busca avançada e gestão de clientes.',
+        technologies: ['React', 'Laravel', 'MySQL', 'Geolocalização'],
     },
     {
         id: 5,
-        title: "Hub Versão Holística",
-        description: "Desenvolvimento e manutenção de plataformas web utilizando PHP, WordPress e SQL para criar soluções robustas e eficazes",
-        image: "/images/project5.jpg",
-        technologies: ["PHP", "WordPress", "SQL", "JavaScript", "CSS"],
-        link: "",
-        github: ""
+        title: 'Fator3',
+        description:
+            'Sistemas fullstack com React, Vue 3, Node.js, PostgreSQL e TypeScript.',
+        technologies: ['React', 'Vue 3', 'Node.js', 'PostgreSQL'],
+        company: 'Fator3',
     },
     {
         id: 6,
-        title: "Sistema Fator3",
-        description: "Desenvolvimento fullstack de sistemas abrangentes utilizando JavaScript, React, Vue3, Node.js, PostgreSQL e TypeScript",
-        image: "/images/project6.jpg",
-        technologies: ["React", "Vue3", "Node.js", "PostgreSQL", "TypeScript"],
-        link: "",
-        github: ""
+        title: 'Stridek',
+        description:
+            'Aplicações web dinâmicas com React, Nuxt.js, Firebase e Vuetify.',
+        technologies: ['React', 'Nuxt.js', 'Firebase'],
+        company: 'Stridek',
     },
     {
         id: 7,
-        title: "Aplicação Stridek",
-        description: "Desenvolvimento de aplicações web dinâmicas e responsivas utilizando React, Nuxt.js, Firebase e Vuetify",
-        image: "/images/project7.jpg",
-        technologies: ["React", "Nuxt.js", "Firebase", "Vuetify", "Vue.js"],
-        link: "",
-        github: ""
+        title: 'Zaya Software',
+        description:
+            'Otimização Laravel/Vue: consultas de 5 minutos reduzidas para cerca de 1m40s.',
+        technologies: ['Laravel', 'Vue.js', 'MySQL'],
+        company: 'Zaya',
     },
     {
         id: 8,
-        title: "Plataforma Ibrapsi",
-        description: "Criação e aprimoramento de sites e ferramentas para plataforma de cursos online utilizando WordPress e PHP",
-        image: "/images/project8.jpg",
-        technologies: ["WordPress", "PHP", "MySQL", "JavaScript", "CSS"],
-        link: "",
-        github: ""
+        title: 'Kolabs & 2UP',
+        description:
+            'Sistemas web com Next.js e Laravel, APIs externas e colaboração em equipe.',
+        technologies: ['Next.js', 'Laravel', 'React', 'TypeScript'],
     },
-    {
-        id: 9,
-        title: "Otimização Zaya Software",
-        description: "Otimização de aplicação Laravel/Vue com redução de tempo de consulta de 5 minutos para 1 minuto e 40 segundos",
-        image: "/images/project9.jpg",
-        technologies: ["Laravel", "Vue.js", "MySQL", "Performance", "Otimização"],
-        link: "",
-        github: ""
-    },
-    {
-        id: 10,
-        title: "Sistema Kolabs",
-        description: "Desenvolvimento de sistemas web utilizando Next.js, React e integrações com APIs externas",
-        image: "/images/project10.jpg",
-        technologies: ["Next.js", "React", "APIs", "TypeScript", "Node.js"],
-        link: "",
-        github: ""
-    },
-    {
-        id: 11,
-        title: "2UP Systems",
-        description: "Sistema para gerenciamento de projetos e manutenção com controle de versão e colaboração em equipe",
-        image: "/images/project11.jpg",
-        technologies: ["Laravel", "React", "MySQL", "GitHub", "Git"],
-        link: "",
-        github: ""
-    },
-    {
-        id: 12,
-        title: "Sistema Hotsales",
-        description: "Melhoria e correção de bugs no sistema de vendas da empresa com integração AWS e APIs REST",
-        image: "/images/project12.jpg",
-        technologies: ["Laravel", "Docker", "MySQL", "JavaScript", "AWS"],
-        link: "",
-        github: ""
-    }
 ];
 
-const skills: Skill[] = [
-    { name: "React", icon: <Code className="w-6 h-6" />, level: "Avançado", experience: "4+ anos" },
-    { name: "Laravel", icon: <Code className="w-6 h-6" />, level: "Avançado", experience: "3+ anos" },
-    { name: "Node.js", icon: <Code className="w-6 h-6" />, level: "Avançado", experience: "3+ anos" },
-    { name: "Vue.js", icon: <Code className="w-6 h-6" />, level: "Avançado", experience: "3+ anos" },
-    { name: "TypeScript", icon: <Code className="w-6 h-6" />, level: "Avançado", experience: "3+ anos" },
-    { name: "JavaScript", icon: <Code className="w-6 h-6" />, level: "Avançado", experience: "5+ anos" },
-    { name: "Next.js", icon: <Code className="w-6 h-6" />, level: "Avançado", experience: "3+ anos" },
-    { name: "MySQL", icon: <Database className="w-6 h-6" />, level: "Avançado", experience: "4+ anos" },
-    { name: "PostgreSQL", icon: <Database className="w-6 h-6" />, level: "Intermediário", experience: "1+ ano" },
-    { name: "WordPress", icon: <Globe className="w-6 h-6" />, level: "Intermediário", experience: "2+ anos" },
-    { name: "APIs REST", icon: <Globe className="w-6 h-6" />, level: "Avançado", experience: "4+ anos" },
-    { name: "AWS", icon: <Globe className="w-6 h-6" />, level: "Básico", experience: "1+ ano" },
-    { name: "Docker", icon: <Smartphone className="w-6 h-6" />, level: "Básico", experience: "1+ ano" }
+const stack = [
+    'React',
+    'Laravel',
+    'Node.js',
+    'Vue.js',
+    'TypeScript',
+    'Next.js',
+    'MySQL',
+    'PostgreSQL',
+    'APIs REST',
+    'WordPress',
+    'Docker',
+    'AWS',
 ];
+
+const fadeUp = {
+    initial: { opacity: 0, y: 28 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, margin: '-80px' },
+    transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] as const },
+};
 
 const Portfolio = () => {
-    const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-
-    useEffect(() => {
-        const handleMouseMove = (e: MouseEvent) => {
-            setMousePosition({ x: e.clientX, y: e.clientY });
-        };
-
-        window.addEventListener('mousemove', handleMouseMove);
-        return () => window.removeEventListener('mousemove', handleMouseMove);
-    }, []);
-
     return (
-        <>
-            <LoadingScreen />
-            <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-900 text-white overflow-x-hidden">
-                <SmoothScroll />
-                <PortfolioNav />
-                <ScrollToTop />
-            
-            {/* Cursor personalizado */}
-            <motion.div
-                className="fixed w-4 h-4 bg-cyan-400 rounded-full pointer-events-none z-50 mix-blend-difference"
-                animate={{
-                    x: mousePosition.x - 8,
-                    y: mousePosition.y - 8,
-                }}
-                transition={{ type: "spring", stiffness: 500, damping: 28 }}
-            />
+        <div className="portfolio-root min-h-screen overflow-x-hidden text-[var(--ink)]">
+            <SmoothScroll />
+            <PortfolioNav />
+            <ScrollToTop />
 
-            {/* Hero Section */}
-            <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden">
-                {/* Partículas de fundo */}
-                <ParticlesBackground />
-
-                <div className="relative z-10 text-center max-w-4xl mx-auto px-4">
-                    {/* Foto do Perfil */}
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.5 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.8, delay: 0.2 }}
-                        className="mb-8 flex justify-center"
-                    >
-                        <div className="relative">
-                            <motion.div
-                                animate={{ rotate: 360 }}
-                                transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-                                className="absolute inset-0 rounded-full bg-gradient-to-r from-cyan-400 to-purple-500 p-1"
-                            />
-                            <div className="relative w-32 h-32 rounded-full overflow-hidden border-4 border-gray-800">
-                                <img 
-                                    src="/images/profile.jpg" 
-                                    alt="João Matheus" 
-                                    className="w-full h-full object-cover"
-                                    onError={(e) => {
-                                        e.currentTarget.src = 'https://via.placeholder.com/128x128/22d3ee/ffffff?text=JM';
-                                    }}
-                                />
-                            </div>
-                        </div>
-                    </motion.div>
-
-                    <motion.h1
-                        initial={{ opacity: 0, y: 50 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8 }}
-                        className="text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-cyan-400 via-purple-500 to-cyan-400 bg-clip-text text-transparent"
-                    >
-                        <TypeAnimation
-                            sequence={[
-                                'Transformo ideias em experiências digitais',
-                                2000,
-                                'Criando soluções web inovadoras',
-                                2000,
-                                'Desenvolvimento fullstack moderno',
-                                2000,
-                            ]}
-                            wrapper="span"
-                            speed={50}
-                            repeat={Infinity}
-                        />
-                    </motion.h1>
-
-                    <motion.p
-                        initial={{ opacity: 0, y: 30 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8, delay: 0.3 }}
-                        className="text-xl md:text-2xl text-gray-300 mb-8"
-                    >
-                        Desenvolvedor Fullstack especializado em criar experiências digitais únicas
-                    </motion.p>
-
-                    <motion.div
-                        initial={{ opacity: 0, y: 30 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8, delay: 0.6 }}
-                        className="flex flex-col sm:flex-row gap-4 justify-center"
-                    >
-                        <motion.a
-                            href="#projects"
-                            whileHover={{ scale: 1.05 }}
-                            whileTap={{ scale: 0.95 }}
-                            className="px-8 py-4 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-full font-semibold text-lg hover:shadow-lg hover:shadow-cyan-500/25 transition-all duration-300 cursor-pointer"
-                        >
-                            Ver Projetos
-                        </motion.a>
-                        <motion.a
-                            href="#contact"
-                            whileHover={{ scale: 1.05 }}
-                            whileTap={{ scale: 0.95 }}
-                            className="px-8 py-4 border-2 border-cyan-400 rounded-full font-semibold text-lg hover:bg-cyan-400 hover:text-black transition-all duration-300 cursor-pointer"
-                        >
-                            Entre em Contato
-                        </motion.a>
-                    </motion.div>
-                </div>
-
-                <motion.div
-                    animate={{ y: [0, -20, 0] }}
-                    transition={{ duration: 2, repeat: Infinity }}
-                    className="absolute bottom-10 left-1/2 transform -translate-x-1/2"
+            {/* Hero */}
+            <section
+                id="home"
+                className="relative flex min-h-screen flex-col justify-end overflow-hidden pb-16 pt-28 md:justify-center md:pb-0 md:pt-20"
+            >
+                <div
+                    className="pointer-events-none absolute inset-0"
+                    aria-hidden
                 >
-                    <div className="w-6 h-10 border-2 border-cyan-400 rounded-full flex justify-center">
+                    <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_18%_0%,#1a222c_0%,transparent_55%),radial-gradient(ellipse_at_88%_78%,#17221e_0%,transparent_48%),linear-gradient(165deg,#101317_0%,#12161b_50%,#0e1114_100%)]" />
+                    <div className="portfolio-grain absolute inset-0 opacity-[0.22]" />
+                </div>
+
+                <div className="relative z-10 mx-auto grid w-full max-w-6xl items-end gap-10 px-6 md:grid-cols-[1.15fr_0.85fr] md:items-center md:gap-16 lg:px-8">
+                    <div>
+                        <motion.p
+                            initial={{ opacity: 0, y: 16 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.6, delay: 0.1 }}
+                            className="mb-4 portfolio-body text-sm tracking-[0.18em] text-[var(--ink-muted)] uppercase"
+                        >
+                            Desenvolvedor fullstack
+                        </motion.p>
+
+                        <motion.h1
+                            initial={{ opacity: 0, y: 24 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.75, delay: 0.15 }}
+                            className="portfolio-display text-[clamp(3.25rem,9vw,6.5rem)] leading-[0.92] tracking-[-0.03em] text-[var(--ink)]"
+                        >
+                            João
+                            <br />
+                            Matheus
+                        </motion.h1>
+
+                        <motion.p
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.7, delay: 0.35 }}
+                            className="mt-6 max-w-md portfolio-body text-lg leading-relaxed text-[var(--ink-soft)] md:text-xl"
+                        >
+                            Sistemas web robustos para negócios reais — do
+                            agendamento à performance em produção.
+                        </motion.p>
+
                         <motion.div
-                            animate={{ y: [0, 12, 0] }}
-                            transition={{ duration: 1.5, repeat: Infinity }}
-                            className="w-1 h-3 bg-cyan-400 rounded-full mt-2"
+                            initial={{ opacity: 0, y: 16 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.65, delay: 0.5 }}
+                            className="mt-10 flex flex-wrap items-center gap-4"
+                        >
+                            <a
+                                href="#projects"
+                                className="inline-flex items-center gap-2 bg-[var(--cta)] px-6 py-3.5 portfolio-body text-sm font-medium tracking-wide text-[var(--cta-text)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--paper)]"
+                            >
+                                Ver projetos
+                                <ArrowUpRight className="h-4 w-4" />
+                            </a>
+                            <a
+                                href="#contact"
+                                className="inline-flex items-center gap-2 border border-[var(--ink)]/20 px-6 py-3.5 portfolio-body text-sm font-medium tracking-wide text-[var(--ink)] transition-colors hover:border-[var(--ink)]/45 hover:bg-white/5"
+                            >
+                                Contato
+                            </a>
+                        </motion.div>
+                    </div>
+
+                    <motion.div
+                        initial={{ opacity: 0, scale: 1.04 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: 1, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                        className="relative aspect-[4/5] w-full max-w-md justify-self-end overflow-hidden md:max-w-none"
+                    >
+                        <img
+                            src="/images/profile.jpg"
+                            alt="João Matheus"
+                            className="h-full w-full object-cover"
+                            onError={(e) => {
+                                e.currentTarget.style.display = 'none';
+                                const fallback = e.currentTarget.nextElementSibling;
+                                if (fallback instanceof HTMLElement) {
+                                    fallback.style.display = 'flex';
+                                }
+                            }}
                         />
-                    </div>
-                </motion.div>
-            </section>
-
-            {/* Sobre Section */}
-            <section id="about" className="py-20 px-4">
-                <div className="max-w-6xl mx-auto">
-                    <motion.div
-                        initial={{ opacity: 0, y: 50 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8 }}
-                        viewport={{ once: true }}
-                        className="text-center mb-16"
-                    >
-                        <h2 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">
-                            Sobre Mim
-                        </h2>
-                                                 <p className="text-xl text-gray-300 max-w-3xl mx-auto">
-                             Sou João Matheus, um desenvolvedor fullstack com ampla experiência em sistemas empresariais. 
-                             Trabalhei em empresas como Fator3, Stridek, Zaya Software, Kolabs, 2UP Systems e Hotsales, 
-                             desenvolvendo soluções com React, Laravel, Vue.js, Node.js, TypeScript e PostgreSQL. 
-                             Especializado em otimização de performance e integração com APIs, busco sempre entregar 
-                             sistemas robustos que agreguem valor real aos negócios.
-                         </p>
+                        <div
+                            className="absolute inset-0 hidden items-end bg-[linear-gradient(145deg,#1a2228_0%,#24302c_55%,#3a4840_100%)] p-8"
+                            aria-hidden
+                        >
+                            <span className="portfolio-display text-5xl text-[var(--ink)]/90">
+                                JM
+                            </span>
+                        </div>
+                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--paper)]/70 via-transparent to-transparent" />
                     </motion.div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-                        {skills.map((skill, index) => (
-                            <motion.div
-                                key={skill.name}
-                                initial={{ opacity: 0, y: 30 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 0.6, delay: index * 0.1 }}
-                                viewport={{ once: true }}
-                                whileHover={{ scale: 1.05, y: -5 }}
-                                className="bg-gray-800/50 backdrop-blur-sm rounded-xl p-6 border border-gray-700 hover:border-cyan-400 transition-all duration-300"
-                            >
-                                                                 <div className="flex items-center justify-center mb-4 text-cyan-400">
-                                     {skill.icon}
-                                 </div>
-                                 <h3 className="text-lg font-semibold text-center mb-3">{skill.name}</h3>
-                                 <div className="flex flex-col items-center gap-2">
-                                     <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                                         skill.level === 'Avançado' 
-                                             ? 'bg-green-500/20 text-green-400 border border-green-500/30'
-                                             : skill.level === 'Intermediário'
-                                             ? 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/30'
-                                             : 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
-                                     }`}>
-                                         {skill.level}
-                                     </span>
-                                     <p className="text-sm text-gray-400 text-center">{skill.experience}</p>
-                                 </div>
-                            </motion.div>
-                        ))}
-                    </div>
                 </div>
             </section>
 
-            {/* Projetos Section */}
-            <section id="projects" className="py-20 px-4">
-                <div className="max-w-6xl mx-auto">
-                    <motion.div
-                        initial={{ opacity: 0, y: 50 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8 }}
-                        viewport={{ once: true }}
-                        className="text-center mb-16"
-                    >
-                        <h2 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">
-                            Projetos
+            {/* Sobre */}
+            <section id="about" className="relative bg-[var(--paper)] px-6 py-24 md:py-32 lg:px-8">
+                <div className="mx-auto max-w-6xl">
+                    <motion.div {...fadeUp} className="max-w-3xl">
+                        <p className="mb-3 portfolio-body text-sm tracking-[0.18em] text-[var(--accent)] uppercase">
+                            Sobre
+                        </p>
+                        <h2 className="portfolio-display text-4xl tracking-[-0.02em] text-[var(--ink)] md:text-5xl">
+                            Experiência em produto e sistemas empresariais
                         </h2>
-                                                 <p className="text-xl text-gray-300 max-w-3xl mx-auto">
-                             Experiências profissionais em diversas empresas, demonstrando expertise em múltiplas tecnologias e domínios de negócio
-                         </p>
-                    </motion.div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                        {projects.map((project, index) => (
-                            <motion.div
-                                key={project.id}
-                                initial={{ opacity: 0, y: 50 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 0.8, delay: index * 0.2 }}
-                                viewport={{ once: true }}
-                                whileHover={{ y: -10, rotateY: 5 }}
-                                className="group relative bg-gray-800/50 backdrop-blur-sm rounded-xl overflow-hidden border border-gray-700 hover:border-cyan-400 transition-all duration-500"
-                            >
-                                                                 <div className="aspect-video bg-gradient-to-br from-cyan-500/20 to-purple-500/20 flex items-center justify-center">
-                                     <div className="text-6xl text-cyan-400 opacity-50">
-                                         {project.id === 1 && "🏥"}
-                                         {project.id === 2 && "🎫"}
-                                         {project.id === 3 && "📚"}
-                                         {project.id === 4 && "🏠"}
-                                         {project.id === 5 && "🌐"}
-                                         {project.id === 6 && "⚡"}
-                                         {project.id === 7 && "🚀"}
-                                         {project.id === 8 && "🎓"}
-                                         {project.id === 9 && "⚡"}
-                                         {project.id === 10 && "🔧"}
-                                         {project.id === 11 && "📊"}
-                                         {project.id === 12 && "💰"}
-                                     </div>
-                                 </div>
-                                
-                                <div className="p-6">
-                                    <h3 className="text-xl font-bold mb-3 group-hover:text-cyan-400 transition-colors">
-                                        {project.title}
-                                    </h3>
-                                    <p className="text-gray-300 mb-4">
-                                        {project.description}
-                                    </p>
-                                    
-                                    <div className="flex flex-wrap gap-2 mb-4">
-                                        {project.technologies.map((tech) => (
-                                            <span
-                                                key={tech}
-                                                className="px-3 py-1 bg-cyan-400/20 text-cyan-400 rounded-full text-sm"
-                                            >
-                                                {tech}
-                                            </span>
-                                        ))}
-                                    </div>
-                                    
-                                                                         <div className="flex items-center justify-center pt-4">
-                                         <span className="text-sm text-gray-400 italic">
-                                             Projeto Corporativo
-                                         </span>
-                                     </div>
-                                </div>
-                            </motion.div>
-                        ))}
-                    </div>
-                </div>
-            </section>
-
-            {/* Contato Section */}
-            <section id="contact" className="py-20 px-4">
-                <div className="max-w-4xl mx-auto text-center">
-                    <motion.div
-                        initial={{ opacity: 0, y: 50 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8 }}
-                        viewport={{ once: true }}
-                        className="mb-16"
-                    >
-                        <h2 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">
-                            Vamos Conversar?
-                        </h2>
-                        <p className="text-xl text-gray-300 max-w-2xl mx-auto">
-                            Estou sempre aberto a novos projetos e oportunidades. 
-                            Entre em contato e vamos criar algo incrível juntos!
+                        <p className="mt-6 portfolio-body text-lg leading-relaxed text-[var(--ink-soft)]">
+                            Atuei em empresas como Fator3, Stridek, Zaya Software,
+                            Kolabs, 2UP Systems e Hotsales. Trabalho com React,
+                            Laravel, Vue.js, Node.js e TypeScript — com foco em
+                            performance, APIs e entregas que sustentam operação
+                            real.
                         </p>
                     </motion.div>
 
                     <motion.div
-                        initial={{ opacity: 0, y: 30 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8, delay: 0.3 }}
-                        viewport={{ once: true }}
-                        className="flex flex-col sm:flex-row gap-6 justify-center items-center"
+                        {...fadeUp}
+                        transition={{ ...fadeUp.transition, delay: 0.12 }}
+                        className="mt-16 border-t border-[var(--ink)]/10 pt-10"
                     >
-                        <motion.a
-                            href="mailto:j.matheusalbuquerque1@gmail.com"
-                            whileHover={{ scale: 1.05 }}
-                            whileTap={{ scale: 0.95 }}
-                            className="flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-full font-semibold text-lg hover:shadow-lg hover:shadow-cyan-500/25 transition-all duration-300"
-                        >
-                            <Mail className="w-5 h-5" />
-                            Enviar Email
-                        </motion.a>
-
-                                                 <motion.a
-                             href="https://www.linkedin.com/in/joao-matheus-engsoftware/"
-                             target="_blank"
-                             rel="noopener noreferrer"
-                             whileHover={{ scale: 1.05 }}
-                             whileTap={{ scale: 0.95 }}
-                             className="flex items-center gap-3 px-8 py-4 border-2 border-blue-400 rounded-full font-semibold text-lg hover:bg-blue-400 hover:text-black transition-all duration-300"
-                         >
-                             <Linkedin className="w-5 h-5" />
-                             LinkedIn
-                         </motion.a>
-                    </motion.div>
-
-                    <motion.div
-                        initial={{ opacity: 0, y: 30 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8, delay: 0.6 }}
-                        viewport={{ once: true }}
-                        className="flex justify-center gap-6 mt-12"
-                    >
-                        <motion.a
-                            href="https://github.com/JMathRATEC"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            whileHover={{ scale: 1.1, y: -5 }}
-                            className="w-12 h-12 bg-gray-800 rounded-full flex items-center justify-center hover:bg-cyan-400 hover:text-black transition-all duration-300"
-                        >
-                            <Github className="w-6 h-6" />
-                        </motion.a>
-
-                                                 <motion.a
-                             href="https://www.linkedin.com/in/joao-matheus-engsoftware/"
-                             target="_blank"
-                             rel="noopener noreferrer"
-                             whileHover={{ scale: 1.1, y: -5 }}
-                             className="w-12 h-12 bg-gray-800 rounded-full flex items-center justify-center hover:bg-blue-500 hover:text-white transition-all duration-300"
-                         >
-                             <Linkedin className="w-6 h-6" />
-                         </motion.a>
+                        <p className="mb-6 portfolio-body text-sm tracking-[0.18em] text-[var(--ink-muted)] uppercase">
+                            Stack
+                        </p>
+                        <ul className="flex flex-wrap gap-x-8 gap-y-3">
+                            {stack.map((item) => (
+                                <li
+                                    key={item}
+                                    className="portfolio-body text-base text-[var(--ink)] md:text-lg"
+                                >
+                                    {item}
+                                </li>
+                            ))}
+                        </ul>
                     </motion.div>
                 </div>
             </section>
 
-            {/* Footer */}
-            <footer className="py-8 px-4 border-t border-gray-800">
-                <div className="max-w-6xl mx-auto text-center">
-                    <p className="text-gray-400">
-                        © 2024 João Matheus. Desenvolvido com ❤️ e muito café ☕
-                    </p>
+            {/* Projetos */}
+            <section
+                id="projects"
+                className="relative bg-[var(--surface)] px-6 py-24 md:py-32 lg:px-8"
+            >
+                <div className="mx-auto max-w-6xl">
+                    <motion.div {...fadeUp} className="mb-16 max-w-2xl">
+                        <p className="mb-3 portfolio-body text-sm tracking-[0.18em] text-[var(--accent)] uppercase">
+                            Projetos
+                        </p>
+                        <h2 className="portfolio-display text-4xl tracking-[-0.02em] text-[var(--ink)] md:text-5xl">
+                            Trabalho selecionado
+                        </h2>
+                        <p className="mt-5 portfolio-body text-lg text-[var(--ink-soft)]">
+                            Experiências profissionais em produtos e sistemas
+                            corporativos.
+                        </p>
+                    </motion.div>
+
+                    <ul className="divide-y divide-[var(--ink)]/10 border-y border-[var(--ink)]/10">
+                        {projects.map((project, index) => (
+                            <motion.li
+                                key={project.id}
+                                initial={{ opacity: 0, y: 20 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true, margin: '-40px' }}
+                                transition={{
+                                    duration: 0.55,
+                                    delay: Math.min(index * 0.05, 0.3),
+                                    ease: [0.22, 1, 0.36, 1],
+                                }}
+                                className="group grid gap-4 py-8 md:grid-cols-[4rem_1fr_auto] md:items-start md:gap-8 md:py-10"
+                            >
+                                <span className="portfolio-body text-sm tabular-nums text-[var(--ink-muted)]">
+                                    {String(index + 1).padStart(2, '0')}
+                                </span>
+                                <div>
+                                    <h3 className="portfolio-display text-2xl tracking-[-0.01em] text-[var(--ink)] transition-colors group-hover:text-[var(--accent)] md:text-[1.65rem]">
+                                        {project.title}
+                                    </h3>
+                                    <p className="mt-2 max-w-2xl portfolio-body leading-relaxed text-[var(--ink-soft)]">
+                                        {project.description}
+                                    </p>
+                                    <p className="mt-4 portfolio-body text-sm text-[var(--ink-muted)]">
+                                        {project.technologies.join(' · ')}
+                                    </p>
+                                </div>
+                                {project.company ? (
+                                    <span className="portfolio-body text-sm text-[var(--ink-muted)] md:pt-1 md:text-right">
+                                        {project.company}
+                                    </span>
+                                ) : (
+                                    <span className="hidden md:block" />
+                                )}
+                            </motion.li>
+                        ))}
+                    </ul>
+                </div>
+            </section>
+
+            {/* Contato */}
+            <section
+                id="contact"
+                className="relative overflow-hidden border-t border-[var(--ink)]/10 bg-[var(--deep)] px-6 py-24 md:py-32 lg:px-8"
+            >
+                <div
+                    className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_70%_10%,rgba(143,159,146,0.08)_0%,transparent_50%)]"
+                    aria-hidden
+                />
+                <div className="relative z-10 mx-auto max-w-6xl">
+                    <motion.div {...fadeUp} className="max-w-2xl">
+                        <p className="mb-3 portfolio-body text-sm tracking-[0.18em] text-[var(--accent)] uppercase">
+                            Contato
+                        </p>
+                        <h2 className="portfolio-display text-4xl tracking-[-0.02em] text-[var(--ink)] md:text-5xl">
+                            Vamos conversar sobre o próximo projeto
+                        </h2>
+                        <p className="mt-5 portfolio-body text-lg text-[var(--ink-soft)]">
+                            Aberto a freelas, contratos e oportunidades
+                            full-time.
+                        </p>
+                    </motion.div>
+
+                    <motion.div
+                        {...fadeUp}
+                        transition={{ ...fadeUp.transition, delay: 0.1 }}
+                        className="mt-12 flex flex-col gap-4 sm:flex-row sm:flex-wrap"
+                    >
+                        <a
+                            href="mailto:j.matheusalbuquerque1@gmail.com"
+                            className="inline-flex items-center gap-3 bg-[var(--cta)] px-6 py-4 portfolio-body text-sm font-medium text-[var(--cta-text)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--paper)]"
+                        >
+                            <Mail className="h-4 w-4" />
+                            j.matheusalbuquerque1@gmail.com
+                        </a>
+                        <a
+                            href="https://www.linkedin.com/in/joao-matheus-engsoftware/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-3 border border-[var(--ink)]/20 px-6 py-4 portfolio-body text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]/45"
+                        >
+                            <Linkedin className="h-4 w-4" />
+                            LinkedIn
+                        </a>
+                        <a
+                            href="https://github.com/JMathRATEC"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-3 border border-[var(--ink)]/20 px-6 py-4 portfolio-body text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]/45"
+                        >
+                            <Github className="h-4 w-4" />
+                            GitHub
+                        </a>
+                    </motion.div>
+                </div>
+            </section>
+
+            <footer className="border-t border-[var(--ink)]/10 bg-[var(--deep)] px-6 py-8 lg:px-8">
+                <div className="mx-auto flex max-w-6xl flex-col gap-2 portfolio-body text-sm text-[var(--ink-muted)] sm:flex-row sm:items-center sm:justify-between">
+                    <p>© {new Date().getFullYear()} João Matheus</p>
+                    <p>Desenvolvedor fullstack</p>
                 </div>
             </footer>
         </div>
-        </>
     );
 };
 
-export default Portfolio; 
+export default Portfolio;
