@@ -1,11 +1,21 @@
 import { Head } from '@inertiajs/react';
-import { MotionConfig, motion } from 'framer-motion';
+import { MotionConfig, motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, Download, Github, Linkedin, Mail } from 'lucide-react';
+import { lazy, useEffect, useMemo, useState } from 'react';
 import PortfolioNav from '../components/portfolio-nav';
 import ScrollToTop from '../components/scroll-to-top';
 import SmoothScroll from '../components/smooth-scroll';
+import SceneMount from '../components/three/scene-mount';
+import type { SphereLabel } from '../components/three/skills-sphere';
 import { LanguageProvider, useLanguage } from '../i18n/language-context';
 import { cvFiles } from '../i18n/translations';
+
+// Carregadas sob demanda: o bundle do Three.js fica fora do caminho crítico.
+const HeroField = lazy(() => import('../components/three/hero-field'));
+const SkillsSphere = lazy(() => import('../components/three/skills-sphere'));
+
+/** Quantas competências de cada grupo entram na esfera, para não lotá-la. */
+const SKILLS_PER_GROUP = 5;
 
 const EMAIL = 'j.matheusalbuquerque1@gmail.com';
 const LINKEDIN = 'https://www.linkedin.com/in/joao-matheus-engsoftware/';
@@ -28,6 +38,37 @@ const SectionHeader = ({ eyebrow, title, subtitle }: { eyebrow: string; title: s
 
 const PortfolioContent = () => {
     const { locale, t } = useLanguage();
+    const prefersReducedMotion = useReducedMotion() ?? false;
+    const [compact, setCompact] = useState(false);
+    const [touch, setTouch] = useState(false);
+    const [activeSkillGroup, setActiveSkillGroup] = useState<number | null>(null);
+
+    useEffect(() => {
+        const small = window.matchMedia('(max-width: 768px)');
+        const coarse = window.matchMedia('(pointer: coarse)');
+
+        const update = () => {
+            setCompact(small.matches);
+            setTouch(coarse.matches);
+        };
+
+        update();
+        small.addEventListener('change', update);
+        coarse.addEventListener('change', update);
+
+        return () => {
+            small.removeEventListener('change', update);
+            coarse.removeEventListener('change', update);
+        };
+    }, []);
+
+    // Rótulos da esfera: alguns de cada grupo, já no idioma ativo.
+    const sphereLabels = useMemo<SphereLabel[]>(
+        () => t.skills.groups.flatMap((group, groupIndex) => group.items.slice(0, SKILLS_PER_GROUP).map((text) => ({ text, group: groupIndex }))),
+        [t.skills.groups],
+    );
+
+    const activeGroupLabel = activeSkillGroup === null ? t.skills.sphereIdle : t.skills.groups[activeSkillGroup].label;
 
     return (
         <div key={locale} className="portfolio-root min-h-screen overflow-x-hidden text-[var(--ink)]">
@@ -46,6 +87,17 @@ const PortfolioContent = () => {
             >
                 <div className="pointer-events-none absolute inset-0" aria-hidden>
                     <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_18%_0%,#1a222c_0%,transparent_55%),radial-gradient(ellipse_at_88%_78%,#17221e_0%,transparent_48%),linear-gradient(165deg,#101317_0%,#12161b_50%,#0e1114_100%)]" />
+                    <SceneMount className="absolute inset-0" rootMargin="0px">
+                        {(active) => (
+                            <HeroField
+                                nodeCount={compact ? 34 : 72}
+                                dustCount={compact ? 500 : 1700}
+                                reduced={prefersReducedMotion}
+                                active={active}
+                            />
+                        )}
+                    </SceneMount>
+                    <div className="absolute inset-0 bg-[linear-gradient(100deg,var(--paper)_0%,rgba(16,19,23,0.55)_38%,transparent_70%)]" />
                     <div className="portfolio-grain absolute inset-0 opacity-[0.22]" />
                 </div>
 
@@ -179,6 +231,30 @@ const PortfolioContent = () => {
                 <div className="mx-auto max-w-6xl">
                     <SectionHeader eyebrow={t.skills.eyebrow} title={t.skills.title} subtitle={t.skills.subtitle} />
 
+                    <motion.div {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.1 }} className="mt-14">
+                        <SceneMount
+                            className="mx-auto h-[360px] w-full max-w-[620px] cursor-grab active:cursor-grabbing md:h-[520px]"
+                            aria-label={t.skills.sphereAria}
+                        >
+                            {(active) => (
+                                <SkillsSphere
+                                    labels={sphereLabels}
+                                    reduced={prefersReducedMotion}
+                                    active={active}
+                                    activeGroup={activeSkillGroup}
+                                    onHover={setActiveSkillGroup}
+                                />
+                            )}
+                        </SceneMount>
+
+                        <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-t border-[var(--ink)]/10 pt-4">
+                            <p aria-live="polite" className="portfolio-body text-sm tracking-[0.18em] text-[var(--accent)] uppercase">
+                                {activeGroupLabel}
+                            </p>
+                            <p className="portfolio-body text-sm text-[var(--ink-muted)]">{touch ? t.skills.sphereHintTouch : t.skills.sphereHint}</p>
+                        </div>
+                    </motion.div>
+
                     <div className="mt-16 grid gap-x-12 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
                         {t.skills.groups.map((group, index) => (
                             <motion.div
@@ -191,18 +267,36 @@ const PortfolioContent = () => {
                                     delay: Math.min(index * 0.06, 0.3),
                                     ease: [0.22, 1, 0.36, 1],
                                 }}
+                                onMouseEnter={() => setActiveSkillGroup(index)}
+                                onMouseLeave={() => setActiveSkillGroup(null)}
                             >
-                                <h3 className="portfolio-body text-sm tracking-[0.18em] text-[var(--ink-muted)] uppercase">{group.label}</h3>
-                                <ul className="mt-4 flex flex-wrap gap-2">
-                                    {group.items.map((item) => (
-                                        <li
-                                            key={item}
-                                            className="portfolio-body border border-[var(--ink)]/12 px-3 py-1.5 text-sm text-[var(--ink)]/90"
-                                        >
-                                            {item}
-                                        </li>
-                                    ))}
-                                </ul>
+                                <div
+                                    className={`transition-opacity duration-300 ${
+                                        activeSkillGroup === null || activeSkillGroup === index ? 'opacity-100' : 'opacity-35'
+                                    }`}
+                                >
+                                    <h3
+                                        className={`portfolio-body text-sm tracking-[0.18em] uppercase transition-colors duration-300 ${
+                                            activeSkillGroup === index ? 'text-[var(--accent)]' : 'text-[var(--ink-muted)]'
+                                        }`}
+                                    >
+                                        {group.label}
+                                    </h3>
+                                    <ul className="mt-4 flex flex-wrap gap-2">
+                                        {group.items.map((item) => (
+                                            <li
+                                                key={item}
+                                                className={`portfolio-body border px-3 py-1.5 text-sm transition-colors duration-300 ${
+                                                    activeSkillGroup === index
+                                                        ? 'border-[var(--accent)]/45 text-[var(--ink)]'
+                                                        : 'border-[var(--ink)]/12 text-[var(--ink)]/90'
+                                                }`}
+                                            >
+                                                {item}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
                             </motion.div>
                         ))}
                     </div>

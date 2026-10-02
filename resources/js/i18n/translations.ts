@@ -62,6 +62,10 @@ export interface Content {
         title: string;
         subtitle: string;
         groups: SkillGroup[];
+        sphereHint: string;
+        sphereHintTouch: string;
+        sphereAria: string;
+        sphereIdle: string;
     };
     experience: {
         eyebrow: string;
@@ -144,6 +148,10 @@ const pt: Content = {
         eyebrow: 'Competências técnicas',
         title: 'Stack de ponta a ponta',
         subtitle: 'Do frontend ao banco de dados, com atenção a arquitetura, segurança e performance.',
+        sphereHint: 'Arraste para girar · passe o cursor sobre uma competência',
+        sphereHintTouch: 'Arraste para girar · toque em uma competência',
+        sphereAria: 'Nuvem 3D interativa de competências técnicas',
+        sphereIdle: 'Todas as competências',
         groups: [
             {
                 label: 'Frontend',
@@ -387,6 +395,10 @@ const en: Content = {
         eyebrow: 'Technical skills',
         title: 'End-to-end stack',
         subtitle: 'From the frontend to the database, with attention to architecture, security and performance.',
+        sphereHint: 'Drag to rotate · hover a skill',
+        sphereHintTouch: 'Drag to rotate · tap a skill',
+        sphereAria: 'Interactive 3D cloud of technical skills',
+        sphereIdle: 'All skills',
         groups: [
             {
                 label: 'Frontend',
