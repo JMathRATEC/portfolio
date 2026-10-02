@@ -1,9 +1,11 @@
-import { motion, AnimatePresence } from 'framer-motion';
-import { useState, useEffect } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUp } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useLanguage } from '../i18n/language-context';
 
 const ScrollToTop = () => {
     const [isVisible, setIsVisible] = useState(false);
+    const { t } = useLanguage();
 
     useEffect(() => {
         const toggleVisibility = () => {
@@ -28,7 +30,7 @@ const ScrollToTop = () => {
                     transition={{ duration: 0.25 }}
                     onClick={scrollToTop}
                     className="fixed right-6 bottom-6 z-40 flex h-11 w-11 items-center justify-center border border-[var(--ink)]/15 bg-[var(--surface)] text-[var(--ink)] transition-colors hover:bg-[var(--cta)] hover:text-[var(--cta-text)]"
-                    aria-label="Voltar ao topo"
+                    aria-label={t.nav.backToTop}
                 >
                     <ArrowUp className="h-5 w-5" />
                 </motion.button>

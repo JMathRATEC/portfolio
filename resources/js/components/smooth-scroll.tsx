@@ -5,7 +5,7 @@ const SmoothScroll = () => {
         const handleAnchorClick = (e: MouseEvent) => {
             const target = e.target as HTMLElement;
             const anchor = target.closest('a[href^="#"]');
-            
+
             if (anchor) {
                 e.preventDefault();
                 const href = anchor.getAttribute('href');
@@ -22,7 +22,7 @@ const SmoothScroll = () => {
         };
 
         document.addEventListener('click', handleAnchorClick);
-        
+
         return () => {
             document.removeEventListener('click', handleAnchorClick);
         };
@@ -31,4 +31,4 @@ const SmoothScroll = () => {
     return null;
 };
 
-export default SmoothScroll; 
+export default SmoothScroll;

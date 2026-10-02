@@ -36,8 +36,8 @@ const ParticlesBackground = () => {
 
         // Animação das partículas
         const animateParticles = () => {
-            setParticles(prev => 
-                prev.map(particle => {
+            setParticles((prev) =>
+                prev.map((particle) => {
                     let newY = particle.y - particle.speed;
                     let newX = particle.x;
 
@@ -51,7 +51,7 @@ const ParticlesBackground = () => {
                     const dx = mousePosition.x - particle.x;
                     const dy = mousePosition.y - particle.y;
                     const distance = Math.sqrt(dx * dx + dy * dy);
-                    
+
                     if (distance < 100) {
                         const force = (100 - distance) / 100;
                         newX += dx * force * 0.01;
@@ -63,7 +63,7 @@ const ParticlesBackground = () => {
                         x: newX,
                         y: newY,
                     };
-                })
+                }),
             );
         };
 
@@ -76,11 +76,11 @@ const ParticlesBackground = () => {
     }, [mousePosition]);
 
     return (
-        <div className="fixed inset-0 pointer-events-none overflow-hidden">
+        <div className="pointer-events-none fixed inset-0 overflow-hidden">
             {particles.map((particle) => (
                 <motion.div
                     key={particle.id}
-                    className="absolute bg-gradient-to-r from-cyan-400 to-purple-500 rounded-full"
+                    className="absolute rounded-full bg-gradient-to-r from-cyan-400 to-purple-500"
                     style={{
                         width: particle.size,
                         height: particle.size,
@@ -95,20 +95,17 @@ const ParticlesBackground = () => {
                     transition={{
                         duration: 3,
                         repeat: Infinity,
-                        ease: "easeInOut",
+                        ease: 'easeInOut',
                     }}
                 />
             ))}
-            
+
             {/* Linhas de conexão */}
             {particles.slice(0, 20).map((particle, index) => {
                 const nextParticle = particles[index + 1];
                 if (!nextParticle) return null;
 
-                const distance = Math.sqrt(
-                    Math.pow(particle.x - nextParticle.x, 2) + 
-                    Math.pow(particle.y - nextParticle.y, 2)
-                );
+                const distance = Math.sqrt(Math.pow(particle.x - nextParticle.x, 2) + Math.pow(particle.y - nextParticle.y, 2));
 
                 if (distance < 150) {
                     return (
@@ -133,4 +130,4 @@ const ParticlesBackground = () => {
     );
 };
 
-export default ParticlesBackground; 
+export default ParticlesBackground;

@@ -1,93 +1,15 @@
-import { motion } from 'framer-motion';
-import { ArrowUpRight, Github, Linkedin, Mail } from 'lucide-react';
+import { Head } from '@inertiajs/react';
+import { MotionConfig, motion } from 'framer-motion';
+import { ArrowUpRight, Download, Github, Linkedin, Mail } from 'lucide-react';
 import PortfolioNav from '../components/portfolio-nav';
-import SmoothScroll from '../components/smooth-scroll';
 import ScrollToTop from '../components/scroll-to-top';
+import SmoothScroll from '../components/smooth-scroll';
+import { LanguageProvider, useLanguage } from '../i18n/language-context';
+import { cvFiles } from '../i18n/translations';
 
-interface Project {
-    id: number;
-    title: string;
-    description: string;
-    technologies: string[];
-    company?: string;
-}
-
-const projects: Project[] = [
-    {
-        id: 1,
-        title: 'Sistema de Agendamento Online',
-        description:
-            'Plataforma para clínicas com agendamento, gestão de pacientes, histórico médico e notificações automáticas.',
-        technologies: ['React', 'Laravel', 'MySQL', 'WebSocket'],
-    },
-    {
-        id: 2,
-        title: 'Plataforma de Eventos',
-        description:
-            'Eventos online e presenciais com gateway Asaas, gestão de ingressos e streaming ao vivo.',
-        technologies: ['React', 'Node.js', 'Socket.io', 'WebRTC'],
-    },
-    {
-        id: 3,
-        title: 'Streaming de Cursos',
-        description:
-            'Plataforma educacional com assinaturas, progresso do aluno, certificados e vídeo sob demanda.',
-        technologies: ['React', 'Laravel', 'MySQL', 'AWS S3'],
-    },
-    {
-        id: 4,
-        title: 'Sistema Imobiliário',
-        description:
-            'Compra e venda de imóveis com cadastro, busca avançada e gestão de clientes.',
-        technologies: ['React', 'Laravel', 'MySQL', 'Geolocalização'],
-    },
-    {
-        id: 5,
-        title: 'Fator3',
-        description:
-            'Sistemas fullstack com React, Vue 3, Node.js, PostgreSQL e TypeScript.',
-        technologies: ['React', 'Vue 3', 'Node.js', 'PostgreSQL'],
-        company: 'Fator3',
-    },
-    {
-        id: 6,
-        title: 'Stridek',
-        description:
-            'Aplicações web dinâmicas com React, Nuxt.js, Firebase e Vuetify.',
-        technologies: ['React', 'Nuxt.js', 'Firebase'],
-        company: 'Stridek',
-    },
-    {
-        id: 7,
-        title: 'Zaya Software',
-        description:
-            'Otimização Laravel/Vue: consultas de 5 minutos reduzidas para cerca de 1m40s.',
-        technologies: ['Laravel', 'Vue.js', 'MySQL'],
-        company: 'Zaya',
-    },
-    {
-        id: 8,
-        title: 'Kolabs & 2UP',
-        description:
-            'Sistemas web com Next.js e Laravel, APIs externas e colaboração em equipe.',
-        technologies: ['Next.js', 'Laravel', 'React', 'TypeScript'],
-    },
-];
-
-const stack = [
-    'React',
-    'Laravel',
-    'Node.js',
-    'Vue.js',
-    'TypeScript',
-    'Next.js',
-    'MySQL',
-    'PostgreSQL',
-    'APIs REST',
-    'WordPress',
-    'Docker',
-    'AWS',
-];
+const EMAIL = 'j.matheusalbuquerque1@gmail.com';
+const LINKEDIN = 'https://www.linkedin.com/in/joao-matheus-engsoftware/';
+const GITHUB = 'https://github.com/JMathRATEC';
 
 const fadeUp = {
     initial: { opacity: 0, y: 28 },
@@ -96,9 +18,23 @@ const fadeUp = {
     transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] as const },
 };
 
-const Portfolio = () => {
+const SectionHeader = ({ eyebrow, title, subtitle }: { eyebrow: string; title: string; subtitle?: string }) => (
+    <motion.div {...fadeUp} className="max-w-3xl">
+        <p className="portfolio-body mb-3 text-sm tracking-[0.18em] text-[var(--accent)] uppercase">{eyebrow}</p>
+        <h2 className="portfolio-display text-4xl tracking-[-0.02em] text-[var(--ink)] md:text-5xl">{title}</h2>
+        {subtitle ? <p className="portfolio-body mt-5 text-lg leading-relaxed text-[var(--ink-soft)]">{subtitle}</p> : null}
+    </motion.div>
+);
+
+const PortfolioContent = () => {
+    const { locale, t } = useLanguage();
+
     return (
-        <div className="portfolio-root min-h-screen overflow-x-hidden text-[var(--ink)]">
+        <div key={locale} className="portfolio-root min-h-screen overflow-x-hidden text-[var(--ink)]">
+            <Head title={t.meta.title}>
+                <meta name="description" content={t.meta.description} />
+            </Head>
+
             <SmoothScroll />
             <PortfolioNav />
             <ScrollToTop />
@@ -106,26 +42,30 @@ const Portfolio = () => {
             {/* Hero */}
             <section
                 id="home"
-                className="relative flex min-h-screen flex-col justify-end overflow-hidden pb-16 pt-28 md:justify-center md:pb-0 md:pt-20"
+                className="relative flex min-h-screen flex-col justify-end overflow-hidden pt-28 pb-16 md:justify-center md:pt-20 md:pb-0"
             >
-                <div
-                    className="pointer-events-none absolute inset-0"
-                    aria-hidden
-                >
+                <div className="pointer-events-none absolute inset-0" aria-hidden>
                     <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_18%_0%,#1a222c_0%,transparent_55%),radial-gradient(ellipse_at_88%_78%,#17221e_0%,transparent_48%),linear-gradient(165deg,#101317_0%,#12161b_50%,#0e1114_100%)]" />
                     <div className="portfolio-grain absolute inset-0 opacity-[0.22]" />
                 </div>
 
                 <div className="relative z-10 mx-auto grid w-full max-w-6xl items-end gap-10 px-6 md:grid-cols-[1.15fr_0.85fr] md:items-center md:gap-16 lg:px-8">
                     <div>
-                        <motion.p
+                        <motion.div
                             initial={{ opacity: 0, y: 16 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.6, delay: 0.1 }}
-                            className="mb-4 portfolio-body text-sm tracking-[0.18em] text-[var(--ink-muted)] uppercase"
+                            className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-3"
                         >
-                            Desenvolvedor fullstack
-                        </motion.p>
+                            <p className="portfolio-body text-sm tracking-[0.18em] text-[var(--ink-muted)] uppercase">{t.hero.role}</p>
+                            <span className="portfolio-body inline-flex items-center gap-2 text-sm text-[var(--accent)]">
+                                <span className="relative flex h-2 w-2">
+                                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-60" />
+                                    <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent)]" />
+                                </span>
+                                {t.hero.available}
+                            </span>
+                        </motion.div>
 
                         <motion.h1
                             initial={{ opacity: 0, y: 24 }}
@@ -142,10 +82,9 @@ const Portfolio = () => {
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.7, delay: 0.35 }}
-                            className="mt-6 max-w-md portfolio-body text-lg leading-relaxed text-[var(--ink-soft)] md:text-xl"
+                            className="portfolio-body mt-6 max-w-lg text-lg leading-relaxed text-[var(--ink-soft)] md:text-xl"
                         >
-                            Sistemas web robustos para negócios reais — do
-                            agendamento à performance em produção.
+                            {t.hero.headline}
                         </motion.p>
 
                         <motion.div
@@ -156,16 +95,24 @@ const Portfolio = () => {
                         >
                             <a
                                 href="#projects"
-                                className="inline-flex items-center gap-2 bg-[var(--cta)] px-6 py-3.5 portfolio-body text-sm font-medium tracking-wide text-[var(--cta-text)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--paper)]"
+                                className="portfolio-body inline-flex items-center gap-2 bg-[var(--cta)] px-6 py-3.5 text-sm font-medium tracking-wide text-[var(--cta-text)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--paper)]"
                             >
-                                Ver projetos
+                                {t.hero.ctaProjects}
                                 <ArrowUpRight className="h-4 w-4" />
                             </a>
                             <a
                                 href="#contact"
-                                className="inline-flex items-center gap-2 border border-[var(--ink)]/20 px-6 py-3.5 portfolio-body text-sm font-medium tracking-wide text-[var(--ink)] transition-colors hover:border-[var(--ink)]/45 hover:bg-white/5"
+                                className="portfolio-body inline-flex items-center gap-2 border border-[var(--ink)]/20 px-6 py-3.5 text-sm font-medium tracking-wide text-[var(--ink)] transition-colors hover:border-[var(--ink)]/45 hover:bg-white/5"
                             >
-                                Contato
+                                {t.hero.ctaContact}
+                            </a>
+                            <a
+                                href={cvFiles[locale]}
+                                download
+                                className="portfolio-body inline-flex items-center gap-2 text-sm font-medium tracking-wide text-[var(--ink-soft)] underline-offset-4 transition-colors hover:text-[var(--ink)] hover:underline"
+                            >
+                                <Download className="h-4 w-4" />
+                                {t.hero.downloadCv}
                             </a>
                         </motion.div>
                     </div>
@@ -192,9 +139,7 @@ const Portfolio = () => {
                             className="absolute inset-0 hidden items-end bg-[linear-gradient(145deg,#1a2228_0%,#24302c_55%,#3a4840_100%)] p-8"
                             aria-hidden
                         >
-                            <span className="portfolio-display text-5xl text-[var(--ink)]/90">
-                                JM
-                            </span>
+                            <span className="portfolio-display text-5xl text-[var(--ink)]/90">JM</span>
                         </div>
                         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--paper)]/70 via-transparent to-transparent" />
                     </motion.div>
@@ -204,67 +149,75 @@ const Portfolio = () => {
             {/* Sobre */}
             <section id="about" className="relative bg-[var(--paper)] px-6 py-24 md:py-32 lg:px-8">
                 <div className="mx-auto max-w-6xl">
-                    <motion.div {...fadeUp} className="max-w-3xl">
-                        <p className="mb-3 portfolio-body text-sm tracking-[0.18em] text-[var(--accent)] uppercase">
-                            Sobre
-                        </p>
-                        <h2 className="portfolio-display text-4xl tracking-[-0.02em] text-[var(--ink)] md:text-5xl">
-                            Experiência em produto e sistemas empresariais
-                        </h2>
-                        <p className="mt-6 portfolio-body text-lg leading-relaxed text-[var(--ink-soft)]">
-                            Atuei em empresas como Fator3, Stridek, Zaya Software,
-                            Kolabs, 2UP Systems e Hotsales. Trabalho com React,
-                            Laravel, Vue.js, Node.js e TypeScript — com foco em
-                            performance, APIs e entregas que sustentam operação
-                            real.
-                        </p>
+                    <SectionHeader eyebrow={t.about.eyebrow} title={t.about.title} />
+
+                    <motion.div {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.1 }} className="mt-8 max-w-3xl space-y-5">
+                        {t.about.paragraphs.map((paragraph) => (
+                            <p key={paragraph} className="portfolio-body text-lg leading-relaxed text-[var(--ink-soft)]">
+                                {paragraph}
+                            </p>
+                        ))}
                     </motion.div>
 
-                    <motion.div
+                    <motion.dl
                         {...fadeUp}
-                        transition={{ ...fadeUp.transition, delay: 0.12 }}
-                        className="mt-16 border-t border-[var(--ink)]/10 pt-10"
+                        transition={{ ...fadeUp.transition, delay: 0.18 }}
+                        className="mt-16 grid grid-cols-2 gap-x-8 gap-y-10 border-t border-[var(--ink)]/10 pt-12 md:grid-cols-4"
                     >
-                        <p className="mb-6 portfolio-body text-sm tracking-[0.18em] text-[var(--ink-muted)] uppercase">
-                            Stack
-                        </p>
-                        <ul className="flex flex-wrap gap-x-8 gap-y-3">
-                            {stack.map((item) => (
-                                <li
-                                    key={item}
-                                    className="portfolio-body text-base text-[var(--ink)] md:text-lg"
-                                >
-                                    {item}
-                                </li>
-                            ))}
-                        </ul>
-                    </motion.div>
+                        {t.about.stats.map((stat) => (
+                            <div key={stat.label}>
+                                <dt className="portfolio-display text-4xl tracking-[-0.02em] text-[var(--ink)] md:text-5xl">{stat.value}</dt>
+                                <dd className="portfolio-body mt-2 text-sm leading-snug text-[var(--ink-muted)]">{stat.label}</dd>
+                            </div>
+                        ))}
+                    </motion.dl>
                 </div>
             </section>
 
-            {/* Projetos */}
-            <section
-                id="projects"
-                className="relative bg-[var(--surface)] px-6 py-24 md:py-32 lg:px-8"
-            >
+            {/* Competências */}
+            <section id="skills" className="relative bg-[var(--surface)] px-6 py-24 md:py-32 lg:px-8">
                 <div className="mx-auto max-w-6xl">
-                    <motion.div {...fadeUp} className="mb-16 max-w-2xl">
-                        <p className="mb-3 portfolio-body text-sm tracking-[0.18em] text-[var(--accent)] uppercase">
-                            Projetos
-                        </p>
-                        <h2 className="portfolio-display text-4xl tracking-[-0.02em] text-[var(--ink)] md:text-5xl">
-                            Trabalho selecionado
-                        </h2>
-                        <p className="mt-5 portfolio-body text-lg text-[var(--ink-soft)]">
-                            Experiências profissionais em produtos e sistemas
-                            corporativos.
-                        </p>
-                    </motion.div>
+                    <SectionHeader eyebrow={t.skills.eyebrow} title={t.skills.title} subtitle={t.skills.subtitle} />
 
-                    <ul className="divide-y divide-[var(--ink)]/10 border-y border-[var(--ink)]/10">
-                        {projects.map((project, index) => (
+                    <div className="mt-16 grid gap-x-12 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
+                        {t.skills.groups.map((group, index) => (
+                            <motion.div
+                                key={group.label}
+                                initial={{ opacity: 0, y: 20 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true, margin: '-40px' }}
+                                transition={{
+                                    duration: 0.55,
+                                    delay: Math.min(index * 0.06, 0.3),
+                                    ease: [0.22, 1, 0.36, 1],
+                                }}
+                            >
+                                <h3 className="portfolio-body text-sm tracking-[0.18em] text-[var(--ink-muted)] uppercase">{group.label}</h3>
+                                <ul className="mt-4 flex flex-wrap gap-2">
+                                    {group.items.map((item) => (
+                                        <li
+                                            key={item}
+                                            className="portfolio-body border border-[var(--ink)]/12 px-3 py-1.5 text-sm text-[var(--ink)]/90"
+                                        >
+                                            {item}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </motion.div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* Experiência */}
+            <section id="experience" className="relative bg-[var(--paper)] px-6 py-24 md:py-32 lg:px-8">
+                <div className="mx-auto max-w-6xl">
+                    <SectionHeader eyebrow={t.experience.eyebrow} title={t.experience.title} subtitle={t.experience.subtitle} />
+
+                    <ol className="mt-16 divide-y divide-[var(--ink)]/10 border-y border-[var(--ink)]/10">
+                        {t.experience.items.map((item, index) => (
                             <motion.li
-                                key={project.id}
+                                key={item.company}
                                 initial={{ opacity: 0, y: 20 }}
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true, margin: '-40px' }}
@@ -273,57 +226,134 @@ const Portfolio = () => {
                                     delay: Math.min(index * 0.05, 0.3),
                                     ease: [0.22, 1, 0.36, 1],
                                 }}
-                                className="group grid gap-4 py-8 md:grid-cols-[4rem_1fr_auto] md:items-start md:gap-8 md:py-10"
+                                className="group grid gap-4 py-9 md:grid-cols-[4rem_1fr] md:gap-8 md:py-11"
                             >
-                                <span className="portfolio-body text-sm tabular-nums text-[var(--ink-muted)]">
+                                <span className="portfolio-body text-sm text-[var(--ink-muted)] tabular-nums">
                                     {String(index + 1).padStart(2, '0')}
                                 </span>
+
                                 <div>
-                                    <h3 className="portfolio-display text-2xl tracking-[-0.01em] text-[var(--ink)] transition-colors group-hover:text-[var(--accent)] md:text-[1.65rem]">
-                                        {project.title}
-                                    </h3>
-                                    <p className="mt-2 max-w-2xl portfolio-body leading-relaxed text-[var(--ink-soft)]">
-                                        {project.description}
-                                    </p>
-                                    <p className="mt-4 portfolio-body text-sm text-[var(--ink-muted)]">
-                                        {project.technologies.join(' · ')}
-                                    </p>
+                                    <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                                        <h3 className="portfolio-display text-2xl tracking-[-0.01em] text-[var(--ink)] transition-colors group-hover:text-[var(--accent)]">
+                                            {item.company}
+                                        </h3>
+                                        <p className="portfolio-body text-sm text-[var(--accent)]">{item.role}</p>
+                                    </div>
+
+                                    <ul className="mt-4 max-w-2xl space-y-2">
+                                        {item.highlights.map((highlight) => (
+                                            <li
+                                                key={highlight}
+                                                className="portfolio-body relative pl-5 leading-relaxed text-[var(--ink-soft)] before:absolute before:top-[0.7em] before:left-0 before:h-px before:w-3 before:bg-[var(--ink)]/30"
+                                            >
+                                                {highlight}
+                                            </li>
+                                        ))}
+                                    </ul>
+
+                                    <p className="portfolio-body mt-4 text-sm text-[var(--ink-muted)]">{item.technologies.join(' · ')}</p>
                                 </div>
-                                {project.company ? (
-                                    <span className="portfolio-body text-sm text-[var(--ink-muted)] md:pt-1 md:text-right">
-                                        {project.company}
-                                    </span>
-                                ) : (
-                                    <span className="hidden md:block" />
-                                )}
+                            </motion.li>
+                        ))}
+                    </ol>
+                </div>
+            </section>
+
+            {/* Projetos */}
+            <section id="projects" className="relative bg-[var(--surface)] px-6 py-24 md:py-32 lg:px-8">
+                <div className="mx-auto max-w-6xl">
+                    <SectionHeader eyebrow={t.projects.eyebrow} title={t.projects.title} subtitle={t.projects.subtitle} />
+
+                    <ul className="mt-16 grid gap-px border border-[var(--ink)]/10 bg-[var(--ink)]/10 md:grid-cols-2">
+                        {t.projects.items.map((project, index) => (
+                            <motion.li
+                                key={project.title}
+                                initial={{ opacity: 0, y: 20 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true, margin: '-40px' }}
+                                transition={{
+                                    duration: 0.55,
+                                    delay: Math.min(index * 0.05, 0.3),
+                                    ease: [0.22, 1, 0.36, 1],
+                                }}
+                                className="group flex flex-col bg-[var(--surface)] p-8 transition-colors hover:bg-[var(--paper)] md:p-10"
+                            >
+                                <span className="portfolio-body text-sm text-[var(--ink-muted)] tabular-nums">
+                                    {String(index + 1).padStart(2, '0')}
+                                </span>
+
+                                <h3 className="portfolio-display mt-4 text-2xl tracking-[-0.01em] text-[var(--ink)] transition-colors group-hover:text-[var(--accent)]">
+                                    {project.title}
+                                </h3>
+
+                                <p className="portfolio-body mt-3 flex-1 leading-relaxed text-[var(--ink-soft)]">{project.description}</p>
+
+                                <p className="portfolio-body mt-6 text-sm text-[var(--ink-muted)]">{project.technologies.join(' · ')}</p>
+
+                                {project.url ? (
+                                    <a
+                                        href={project.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="portfolio-body mt-5 inline-flex items-center gap-2 self-start text-sm text-[var(--ink)] underline-offset-4 transition-colors hover:text-[var(--accent)] hover:underline"
+                                    >
+                                        {t.projects.visit}
+                                        <ArrowUpRight className="h-4 w-4" />
+                                    </a>
+                                ) : null}
                             </motion.li>
                         ))}
                     </ul>
                 </div>
             </section>
 
+            {/* Formação e forma de trabalho */}
+            <section className="relative bg-[var(--paper)] px-6 py-24 md:py-32 lg:px-8">
+                <div className="mx-auto max-w-6xl">
+                    <SectionHeader eyebrow={t.background.eyebrow} title={t.background.title} />
+
+                    <motion.div
+                        {...fadeUp}
+                        transition={{ ...fadeUp.transition, delay: 0.1 }}
+                        className="mt-14 grid gap-12 border-t border-[var(--ink)]/10 pt-12 md:grid-cols-3"
+                    >
+                        <div>
+                            <h3 className="portfolio-body text-sm tracking-[0.18em] text-[var(--ink-muted)] uppercase">
+                                {t.background.educationLabel}
+                            </h3>
+                            <p className="portfolio-body mt-4 text-lg leading-snug text-[var(--ink)]">{t.background.degree}</p>
+                            <p className="portfolio-body mt-2 text-[var(--ink-soft)]">{t.background.school}</p>
+                        </div>
+
+                        <div>
+                            <h3 className="portfolio-body text-sm tracking-[0.18em] text-[var(--ink-muted)] uppercase">
+                                {t.background.languagesLabel}
+                            </h3>
+                            <ul className="mt-4 space-y-2">
+                                {t.background.languages.map((language) => (
+                                    <li key={language} className="portfolio-body text-[var(--ink-soft)]">
+                                        {language}
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+
+                        <div>
+                            <h3 className="portfolio-body text-sm tracking-[0.18em] text-[var(--ink-muted)] uppercase">{t.background.waysLabel}</h3>
+                            <p className="portfolio-body mt-4 leading-relaxed text-[var(--ink-soft)]">{t.background.ways}</p>
+                        </div>
+                    </motion.div>
+                </div>
+            </section>
+
             {/* Contato */}
-            <section
-                id="contact"
-                className="relative overflow-hidden border-t border-[var(--ink)]/10 bg-[var(--deep)] px-6 py-24 md:py-32 lg:px-8"
-            >
+            <section id="contact" className="relative overflow-hidden border-t border-[var(--ink)]/10 bg-[var(--deep)] px-6 py-24 md:py-32 lg:px-8">
                 <div
                     className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_70%_10%,rgba(143,159,146,0.08)_0%,transparent_50%)]"
                     aria-hidden
                 />
                 <div className="relative z-10 mx-auto max-w-6xl">
-                    <motion.div {...fadeUp} className="max-w-2xl">
-                        <p className="mb-3 portfolio-body text-sm tracking-[0.18em] text-[var(--accent)] uppercase">
-                            Contato
-                        </p>
-                        <h2 className="portfolio-display text-4xl tracking-[-0.02em] text-[var(--ink)] md:text-5xl">
-                            Vamos conversar sobre o próximo projeto
-                        </h2>
-                        <p className="mt-5 portfolio-body text-lg text-[var(--ink-soft)]">
-                            Aberto a freelas, contratos e oportunidades
-                            full-time.
-                        </p>
-                    </motion.div>
+                    <SectionHeader eyebrow={t.contact.eyebrow} title={t.contact.title} subtitle={t.contact.subtitle} />
 
                     <motion.div
                         {...fadeUp}
@@ -331,42 +361,60 @@ const Portfolio = () => {
                         className="mt-12 flex flex-col gap-4 sm:flex-row sm:flex-wrap"
                     >
                         <a
-                            href="mailto:j.matheusalbuquerque1@gmail.com"
-                            className="inline-flex items-center gap-3 bg-[var(--cta)] px-6 py-4 portfolio-body text-sm font-medium text-[var(--cta-text)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--paper)]"
+                            href={`mailto:${EMAIL}`}
+                            className="portfolio-body inline-flex items-center gap-3 bg-[var(--cta)] px-6 py-4 text-sm font-medium text-[var(--cta-text)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--paper)]"
                         >
                             <Mail className="h-4 w-4" />
-                            j.matheusalbuquerque1@gmail.com
+                            {EMAIL}
                         </a>
                         <a
-                            href="https://www.linkedin.com/in/joao-matheus-engsoftware/"
+                            href={LINKEDIN}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-3 border border-[var(--ink)]/20 px-6 py-4 portfolio-body text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]/45"
+                            className="portfolio-body inline-flex items-center gap-3 border border-[var(--ink)]/20 px-6 py-4 text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]/45"
                         >
                             <Linkedin className="h-4 w-4" />
-                            LinkedIn
+                            {t.contact.linkedin}
                         </a>
                         <a
-                            href="https://github.com/JMathRATEC"
+                            href={GITHUB}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-3 border border-[var(--ink)]/20 px-6 py-4 portfolio-body text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]/45"
+                            className="portfolio-body inline-flex items-center gap-3 border border-[var(--ink)]/20 px-6 py-4 text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]/45"
                         >
                             <Github className="h-4 w-4" />
-                            GitHub
+                            {t.contact.github}
+                        </a>
+                        <a
+                            href={cvFiles[locale]}
+                            download
+                            className="portfolio-body inline-flex items-center gap-3 border border-[var(--ink)]/20 px-6 py-4 text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]/45"
+                        >
+                            <Download className="h-4 w-4" />
+                            {t.hero.downloadCv}
                         </a>
                     </motion.div>
                 </div>
             </section>
 
             <footer className="border-t border-[var(--ink)]/10 bg-[var(--deep)] px-6 py-8 lg:px-8">
-                <div className="mx-auto flex max-w-6xl flex-col gap-2 portfolio-body text-sm text-[var(--ink-muted)] sm:flex-row sm:items-center sm:justify-between">
-                    <p>© {new Date().getFullYear()} João Matheus</p>
-                    <p>Desenvolvedor fullstack</p>
+                <div className="portfolio-body mx-auto flex max-w-6xl flex-col gap-2 text-sm text-[var(--ink-muted)] sm:flex-row sm:items-center sm:justify-between">
+                    <p>
+                        © {new Date().getFullYear()} João Matheus · {t.footer.role}
+                    </p>
+                    <p>{t.footer.builtWith}</p>
                 </div>
             </footer>
         </div>
     );
 };
+
+const Portfolio = () => (
+    <MotionConfig reducedMotion="user">
+        <LanguageProvider>
+            <PortfolioContent />
+        </LanguageProvider>
+    </MotionConfig>
+);
 
 export default Portfolio;
