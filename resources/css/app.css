@@ -192,3 +192,85 @@
 .portfolio-root *::-webkit-scrollbar-thumb {
     background: #3a424a;
 }
+
+/* Marquee de tecnologias */
+.marquee-track {
+    animation: portfolio-marquee 36s linear infinite;
+}
+
+.marquee:hover .marquee-track {
+    animation-play-state: paused;
+}
+
+@keyframes portfolio-marquee {
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+/* Spotlight que segue o cursor nos cards de projeto */
+.spotlight-card {
+    position: relative;
+}
+
+.spotlight-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    background: radial-gradient(
+        420px circle at var(--mx, 50%) var(--my, 50%),
+        color-mix(in srgb, var(--accent) 10%, transparent),
+        transparent 65%
+    );
+}
+
+.spotlight-card:hover::after {
+    opacity: 1;
+}
+
+/* Auroras lentas na seção de contato */
+.aurora {
+    position: absolute;
+    width: 540px;
+    height: 540px;
+    border-radius: 9999px;
+    filter: blur(90px);
+    opacity: 0.14;
+}
+
+.aurora-a {
+    background: #8f9f92;
+    top: -180px;
+    right: -100px;
+    animation: aurora-a 18s ease-in-out infinite alternate;
+}
+
+.aurora-b {
+    background: #4a6785;
+    bottom: -220px;
+    left: -120px;
+    animation: aurora-b 22s ease-in-out infinite alternate;
+}
+
+@keyframes aurora-a {
+    to {
+        transform: translate(-70px, 70px) scale(1.18);
+    }
+}
+
+@keyframes aurora-b {
+    to {
+        transform: translate(90px, -50px) scale(1.22);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .marquee-track,
+    .aurora-a,
+    .aurora-b {
+        animation: none;
+    }
+}

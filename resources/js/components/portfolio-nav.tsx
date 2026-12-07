@@ -1,22 +1,28 @@
 import { motion } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../i18n/language-context';
 import LanguageToggle from './language-toggle';
 
 const PortfolioNav = () => {
     const [isOpen, setIsOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
+    const [hidden, setHidden] = useState(false);
+    const lastY = useRef(0);
     const { t } = useLanguage();
 
     useEffect(() => {
         const handleScroll = () => {
-            setScrolled(window.scrollY > 40);
+            const y = window.scrollY;
+            setScrolled(y > 40);
+            // Esconde ao rolar para baixo, revela ao rolar para cima.
+            setHidden(y > lastY.current && y > 180 && !isOpen);
+            lastY.current = y;
         };
 
-        window.addEventListener('scroll', handleScroll);
+        window.addEventListener('scroll', handleScroll, { passive: true });
         return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
+    }, [isOpen]);
 
     const navItems = [
         { href: '#about', label: t.nav.about },
@@ -36,9 +42,9 @@ const PortfolioNav = () => {
 
     return (
         <motion.nav
-            initial={{ y: -24, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ y: -80, opacity: 0 }}
+            animate={{ y: hidden ? -96 : 0, opacity: 1 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             className={`fixed top-0 right-0 left-0 z-50 transition-colors duration-300 ${
                 scrolled ? 'border-b border-[var(--ink)]/10 bg-[var(--paper)]/90 backdrop-blur-md' : 'bg-transparent'
             }`}
@@ -58,7 +64,7 @@ const PortfolioNav = () => {
                             key={item.href}
                             type="button"
                             onClick={() => scrollToSection(item.href)}
-                            className="portfolio-body text-sm text-[var(--ink-soft)] transition-colors hover:text-[var(--ink)]"
+                            className="portfolio-body relative text-sm text-[var(--ink-soft)] transition-colors after:absolute after:-bottom-1.5 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-[var(--accent)] after:transition-transform after:duration-300 hover:text-[var(--ink)] hover:after:scale-x-100"
                         >
                             {item.label}
                         </button>

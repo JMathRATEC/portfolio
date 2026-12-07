@@ -1,10 +1,14 @@
 import { Head } from '@inertiajs/react';
 import { MotionConfig, motion, useReducedMotion } from 'framer-motion';
-import { ArrowUpRight, Download, Github, Linkedin, Mail } from 'lucide-react';
-import { lazy, useEffect, useMemo, useState } from 'react';
+import { ArrowUpRight, Download, ExternalLink, Github, Linkedin, Mail } from 'lucide-react';
+import { lazy, useEffect, useMemo, useState, type MouseEvent as ReactMouseEvent } from 'react';
+import AnimatedCounter from '../components/animated-counter';
+import CursorGlow from '../components/cursor-glow';
 import PortfolioNav from '../components/portfolio-nav';
+import ScrollProgress from '../components/scroll-progress';
 import ScrollToTop from '../components/scroll-to-top';
 import SmoothScroll from '../components/smooth-scroll';
+import SkillsMarquee from '../components/skills-marquee';
 import SceneMount from '../components/three/scene-mount';
 import type { SphereLabel } from '../components/three/skills-sphere';
 import { LanguageProvider, useLanguage } from '../i18n/language-context';
@@ -13,9 +17,10 @@ import { cvFiles } from '../i18n/translations';
 // Carregadas sob demanda: o bundle do Three.js fica fora do caminho crítico.
 const HeroField = lazy(() => import('../components/three/hero-field'));
 const SkillsSphere = lazy(() => import('../components/three/skills-sphere'));
+const TypeAnimation = lazy(() => import('react-type-animation').then((mod) => ({ default: mod.TypeAnimation })));
 
 /** Quantas competências de cada grupo entram na esfera, para não lotá-la. */
-const SKILLS_PER_GROUP = 5;
+const SKILLS_PER_GROUP = 4;
 
 const EMAIL = 'j.matheusalbuquerque1@gmail.com';
 const LINKEDIN = 'https://www.linkedin.com/in/joao-matheus-engsoftware/';
@@ -28,10 +33,19 @@ const fadeUp = {
     transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] as const },
 };
 
+const heroWords = ['João', 'Matheus'];
+
 const SectionHeader = ({ eyebrow, title, subtitle }: { eyebrow: string; title: string; subtitle?: string }) => (
     <motion.div {...fadeUp} className="max-w-3xl">
         <p className="portfolio-body mb-3 text-sm tracking-[0.18em] text-[var(--accent)] uppercase">{eyebrow}</p>
         <h2 className="portfolio-display text-4xl tracking-[-0.02em] text-[var(--ink)] md:text-5xl">{title}</h2>
+        <motion.span
+            initial={{ scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.9, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-4 block h-px w-24 origin-left bg-[var(--accent)]"
+        />
         {subtitle ? <p className="portfolio-body mt-5 text-lg leading-relaxed text-[var(--ink-soft)]">{subtitle}</p> : null}
     </motion.div>
 );
@@ -70,6 +84,13 @@ const PortfolioContent = () => {
 
     const activeGroupLabel = activeSkillGroup === null ? t.skills.sphereIdle : t.skills.groups[activeSkillGroup].label;
 
+    const handleSpotlightMove = (event: ReactMouseEvent<HTMLElement>) => {
+        const target = event.currentTarget;
+        const rect = target.getBoundingClientRect();
+        target.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+        target.style.setProperty('--my', `${event.clientY - rect.top}px`);
+    };
+
     return (
         <div key={locale} className="portfolio-root min-h-screen overflow-x-hidden text-[var(--ink)]">
             <Head title={t.meta.title}>
@@ -77,6 +98,8 @@ const PortfolioContent = () => {
             </Head>
 
             <SmoothScroll />
+            <ScrollProgress />
+            <CursorGlow />
             <PortfolioNav />
             <ScrollToTop />
 
@@ -120,20 +143,43 @@ const PortfolioContent = () => {
                         </motion.div>
 
                         <motion.h1
-                            initial={{ opacity: 0, y: 24 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.75, delay: 0.15 }}
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ duration: 0.4, delay: 0.1 }}
                             className="portfolio-display text-[clamp(3.25rem,9vw,6.5rem)] leading-[0.92] tracking-[-0.03em] text-[var(--ink)]"
                         >
-                            João
-                            <br />
-                            Matheus
+                            {heroWords.map((word, index) => (
+                                <span key={word} className="block overflow-hidden pb-[0.08em]">
+                                    <motion.span
+                                        className="block"
+                                        initial={{ y: '112%' }}
+                                        animate={{ y: 0 }}
+                                        transition={{ duration: 0.95, delay: 0.18 + index * 0.14, ease: [0.22, 1, 0.36, 1] }}
+                                    >
+                                        {word}
+                                    </motion.span>
+                                </span>
+                            ))}
                         </motion.h1>
+
+                        <div className="mt-5 h-10 md:h-12" aria-hidden>
+                            {prefersReducedMotion ? (
+                                <p className="portfolio-display text-2xl leading-none text-[var(--accent)] md:text-3xl">{t.hero.typed[0]}</p>
+                            ) : (
+                                <TypeAnimation
+                                    sequence={t.hero.typed.flatMap((item) => [item, 1700])}
+                                    wrapper="p"
+                                    speed={45}
+                                    className="portfolio-display text-2xl leading-none text-[var(--accent)] md:text-3xl"
+                                    repeat={Infinity}
+                                />
+                            )}
+                        </div>
 
                         <motion.p
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.7, delay: 0.35 }}
+                            transition={{ duration: 0.7, delay: 0.45 }}
                             className="portfolio-body mt-6 max-w-lg text-lg leading-relaxed text-[var(--ink-soft)] md:text-xl"
                         >
                             {t.hero.headline}
@@ -142,30 +188,35 @@ const PortfolioContent = () => {
                         <motion.div
                             initial={{ opacity: 0, y: 16 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.65, delay: 0.5 }}
+                            transition={{ duration: 0.65, delay: 0.6 }}
                             className="mt-10 flex flex-wrap items-center gap-4"
                         >
-                            <a
+                            <motion.a
                                 href="#projects"
+                                whileHover={{ y: -2 }}
+                                whileTap={{ scale: 0.97 }}
                                 className="portfolio-body inline-flex items-center gap-2 bg-[var(--cta)] px-6 py-3.5 text-sm font-medium tracking-wide text-[var(--cta-text)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--paper)]"
                             >
                                 {t.hero.ctaProjects}
                                 <ArrowUpRight className="h-4 w-4" />
-                            </a>
-                            <a
+                            </motion.a>
+                            <motion.a
                                 href="#contact"
+                                whileHover={{ y: -2 }}
+                                whileTap={{ scale: 0.97 }}
                                 className="portfolio-body inline-flex items-center gap-2 border border-[var(--ink)]/20 px-6 py-3.5 text-sm font-medium tracking-wide text-[var(--ink)] transition-colors hover:border-[var(--ink)]/45 hover:bg-white/5"
                             >
                                 {t.hero.ctaContact}
-                            </a>
-                            <a
+                            </motion.a>
+                            <motion.a
                                 href={cvFiles[locale]}
                                 download
+                                whileHover={{ y: -2 }}
                                 className="portfolio-body inline-flex items-center gap-2 text-sm font-medium tracking-wide text-[var(--ink-soft)] underline-offset-4 transition-colors hover:text-[var(--ink)] hover:underline"
                             >
                                 <Download className="h-4 w-4" />
                                 {t.hero.downloadCv}
-                            </a>
+                            </motion.a>
                         </motion.div>
                     </div>
 
@@ -198,6 +249,8 @@ const PortfolioContent = () => {
                 </div>
             </section>
 
+            <SkillsMarquee items={t.skills.marquee} />
+
             {/* Sobre */}
             <section id="about" className="relative bg-[var(--paper)] px-6 py-24 md:py-32 lg:px-8">
                 <div className="mx-auto max-w-6xl">
@@ -218,7 +271,9 @@ const PortfolioContent = () => {
                     >
                         {t.about.stats.map((stat) => (
                             <div key={stat.label}>
-                                <dt className="portfolio-display text-4xl tracking-[-0.02em] text-[var(--ink)] md:text-5xl">{stat.value}</dt>
+                                <dt className="portfolio-display text-4xl tracking-[-0.02em] text-[var(--ink)] md:text-5xl">
+                                    <AnimatedCounter value={stat.value} />
+                                </dt>
                                 <dd className="portfolio-body mt-2 text-sm leading-snug text-[var(--ink-muted)]">{stat.label}</dd>
                             </div>
                         ))}
@@ -315,6 +370,7 @@ const PortfolioContent = () => {
                                 initial={{ opacity: 0, y: 20 }}
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true, margin: '-40px' }}
+                                whileHover={{ x: 6 }}
                                 transition={{
                                     duration: 0.55,
                                     delay: Math.min(index * 0.05, 0.3),
@@ -322,7 +378,7 @@ const PortfolioContent = () => {
                                 }}
                                 className="group grid gap-4 py-9 md:grid-cols-[4rem_1fr] md:gap-8 md:py-11"
                             >
-                                <span className="portfolio-body text-sm text-[var(--ink-muted)] tabular-nums">
+                                <span className="portfolio-body text-sm text-[var(--ink-muted)] tabular-nums transition-colors duration-300 group-hover:text-[var(--accent)]">
                                     {String(index + 1).padStart(2, '0')}
                                 </span>
 
@@ -346,6 +402,24 @@ const PortfolioContent = () => {
                                     </ul>
 
                                     <p className="portfolio-body mt-4 text-sm text-[var(--ink-muted)]">{item.technologies.join(' · ')}</p>
+
+                                    {item.links?.length ? (
+                                        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                                            <span className="portfolio-body text-sm text-[var(--ink-muted)]">{t.experience.visitSite}:</span>
+                                            {item.links.map((link) => (
+                                                <a
+                                                    key={link.url}
+                                                    href={link.url}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="portfolio-body inline-flex items-center gap-1.5 text-sm text-[var(--accent)] underline-offset-4 transition-colors hover:underline"
+                                                >
+                                                    <ExternalLink className="h-3.5 w-3.5" />
+                                                    {link.label}
+                                                </a>
+                                            ))}
+                                        </div>
+                                    ) : null}
                                 </div>
                             </motion.li>
                         ))}
@@ -365,14 +439,16 @@ const PortfolioContent = () => {
                                 initial={{ opacity: 0, y: 20 }}
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true, margin: '-40px' }}
+                                whileHover={{ y: -4 }}
                                 transition={{
                                     duration: 0.55,
                                     delay: Math.min(index * 0.05, 0.3),
                                     ease: [0.22, 1, 0.36, 1],
                                 }}
-                                className="group flex flex-col bg-[var(--surface)] p-8 transition-colors hover:bg-[var(--paper)] md:p-10"
+                                onMouseMove={handleSpotlightMove}
+                                className="spotlight-card group flex flex-col bg-[var(--surface)] p-8 transition-colors hover:bg-[var(--paper)] md:p-10"
                             >
-                                <span className="portfolio-body text-sm text-[var(--ink-muted)] tabular-nums">
+                                <span className="portfolio-body text-sm text-[var(--ink-muted)] tabular-nums transition-colors duration-300 group-hover:text-[var(--accent)]">
                                     {String(index + 1).padStart(2, '0')}
                                 </span>
 
@@ -446,6 +522,10 @@ const PortfolioContent = () => {
                     className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_70%_10%,rgba(143,159,146,0.08)_0%,transparent_50%)]"
                     aria-hidden
                 />
+                <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+                    <div className="aurora aurora-a" />
+                    <div className="aurora aurora-b" />
+                </div>
                 <div className="relative z-10 mx-auto max-w-6xl">
                     <SectionHeader eyebrow={t.contact.eyebrow} title={t.contact.title} subtitle={t.contact.subtitle} />
 
@@ -454,39 +534,44 @@ const PortfolioContent = () => {
                         transition={{ ...fadeUp.transition, delay: 0.1 }}
                         className="mt-12 flex flex-col gap-4 sm:flex-row sm:flex-wrap"
                     >
-                        <a
+                        <motion.a
                             href={`mailto:${EMAIL}`}
+                            whileHover={{ y: -2 }}
+                            whileTap={{ scale: 0.97 }}
                             className="portfolio-body inline-flex items-center gap-3 bg-[var(--cta)] px-6 py-4 text-sm font-medium text-[var(--cta-text)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--paper)]"
                         >
                             <Mail className="h-4 w-4" />
                             {EMAIL}
-                        </a>
-                        <a
+                        </motion.a>
+                        <motion.a
                             href={LINKEDIN}
                             target="_blank"
                             rel="noopener noreferrer"
+                            whileHover={{ y: -2 }}
                             className="portfolio-body inline-flex items-center gap-3 border border-[var(--ink)]/20 px-6 py-4 text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]/45"
                         >
                             <Linkedin className="h-4 w-4" />
                             {t.contact.linkedin}
-                        </a>
-                        <a
+                        </motion.a>
+                        <motion.a
                             href={GITHUB}
                             target="_blank"
                             rel="noopener noreferrer"
+                            whileHover={{ y: -2 }}
                             className="portfolio-body inline-flex items-center gap-3 border border-[var(--ink)]/20 px-6 py-4 text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]/45"
                         >
                             <Github className="h-4 w-4" />
                             {t.contact.github}
-                        </a>
-                        <a
+                        </motion.a>
+                        <motion.a
                             href={cvFiles[locale]}
                             download
+                            whileHover={{ y: -2 }}
                             className="portfolio-body inline-flex items-center gap-3 border border-[var(--ink)]/20 px-6 py-4 text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]/45"
                         >
                             <Download className="h-4 w-4" />
                             {t.hero.downloadCv}
-                        </a>
+                        </motion.a>
                     </motion.div>
                 </div>
             </section>

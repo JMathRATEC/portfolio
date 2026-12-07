@@ -2,11 +2,17 @@ export type Locale = 'pt' | 'en';
 
 export const locales: Locale[] = ['pt', 'en'];
 
+export interface ExperienceLink {
+    label: string;
+    url: string;
+}
+
 export interface ExperienceItem {
     company: string;
     role: string;
     technologies: string[];
     highlights: string[];
+    links?: ExperienceLink[];
 }
 
 export interface ProjectItem {
@@ -45,6 +51,7 @@ export interface Content {
     };
     hero: {
         role: string;
+        typed: string[];
         headline: string;
         ctaProjects: string;
         ctaContact: string;
@@ -66,11 +73,13 @@ export interface Content {
         sphereHintTouch: string;
         sphereAria: string;
         sphereIdle: string;
+        marquee: string[];
     };
     experience: {
         eyebrow: string;
         title: string;
         subtitle: string;
+        visitSite: string;
         items: ExperienceItem[];
     };
     projects: {
@@ -106,9 +115,9 @@ export interface Content {
 
 const pt: Content = {
     meta: {
-        title: 'João Matheus — Engenheiro de Software Fullstack',
+        title: 'João Matheus — Engenheiro de Software Full Cycle',
         description:
-            'Engenheiro de Software Fullstack com mais de 6 anos de experiência em React, Next.js, TypeScript, Python/Django, Node.js, Laravel e PostgreSQL.',
+            'Engenheiro de Software Full Cycle com 6+ anos em PHP (Laravel), React, PostgreSQL, Power BI e WordPress. Do levantamento de requisitos ao deploy em produção.',
         htmlLang: 'pt-BR',
     },
     nav: {
@@ -123,8 +132,10 @@ const pt: Content = {
         backToTop: 'Voltar ao topo',
     },
     hero: {
-        role: 'Engenheiro de Software · Fullstack',
-        headline: 'Mais de 6 anos construindo e evoluindo aplicações web, plataformas SaaS, sistemas corporativos e e-commerce.',
+        role: 'Engenheiro de Software · Full Cycle',
+        typed: ['PHP · Laravel', 'React · Next.js', 'PostgreSQL · SQL', 'Python · FastAPI', 'Power BI'],
+        headline:
+            'Mais de 6 anos levando sistemas do levantamento com o usuário até a produção — com Laravel, React, PostgreSQL e Power BI.',
         ctaProjects: 'Ver projetos',
         ctaContact: 'Falar comigo',
         downloadCv: 'Baixar CV',
@@ -132,14 +143,14 @@ const pt: Content = {
     },
     about: {
         eyebrow: 'Sobre',
-        title: 'Produto, sistemas corporativos e código que sustenta operação real',
+        title: 'Ciclo completo: do usuário ao sistema em produção',
         paragraphs: [
-            'Atuo com React, Next.js, TypeScript, Python/Django, Node.js e PostgreSQL, além de APIs REST, autenticação, integrações com serviços de terceiros, pagamentos, performance e manutenção de código legado.',
-            'Acostumado a trabalhar em bases existentes, seguindo os padrões do projeto, investigando bugs e entregando funcionalidades de ponta a ponta — com Scrum, trabalho por sprint, integração frontend/backend, modelagem de dados, migrations, deploy e evolução contínua de produto.',
+            'Atuo no ciclo completo: converso com os usuários, transformo necessidades em requisitos e backlog, desenvolvo com PHP (Laravel), React e PostgreSQL, implanto em Docker/AWS e acompanho a adoção no dia a dia. Dashboards em Power BI e relatórios com SQL otimizado fazem parte da entrega.',
+            'Mais de 6 anos entre sistemas corporativos, SaaS e sites em produção — incluindo manutenção de WordPress com plugins customizados, pagamentos (PIX, cartão), autenticação (JWT, 2FA) e performance, sempre com atenção a dados pessoais (LGPD).',
         ],
         stats: [
             { value: '6+', label: 'anos de experiência' },
-            { value: '8', label: 'empresas e produtos' },
+            { value: '9', label: 'empresas e produtos' },
             { value: '65%', label: 'ganho de performance em relatórios' },
             { value: '3', label: 'idiomas' },
         ],
@@ -152,31 +163,60 @@ const pt: Content = {
         sphereHintTouch: 'Arraste para girar · toque em uma competência',
         sphereAria: 'Nuvem 3D interativa de competências técnicas',
         sphereIdle: 'Todas as competências',
+        marquee: [
+            'Laravel',
+            'PHP',
+            'React',
+            'Next.js',
+            'TypeScript',
+            'PostgreSQL',
+            'Python',
+            'FastAPI',
+            'Power BI',
+            'Docker',
+            'AWS',
+            'Node.js',
+            'WordPress',
+            'Supabase',
+        ],
         groups: [
             {
                 label: 'Frontend',
-                items: ['React', 'Next.js', 'TypeScript', 'JavaScript', 'Tailwind CSS', 'Vue.js', 'Nuxt.js', 'Vuetify', 'HTML', 'CSS/SCSS'],
+                items: ['React', 'Next.js', 'TypeScript', 'JavaScript', 'Tailwind CSS', 'Vue.js', 'Nuxt.js', 'HTML', 'CSS/SCSS'],
             },
             {
                 label: 'Backend e APIs',
-                items: ['Python', 'Django', 'Flask', 'Node.js', 'NestJS', 'Express.js', 'Laravel', 'PHP', 'APIs REST', 'JWT'],
+                items: ['PHP (Laravel) — 6+ anos', 'Laravel', 'Python', 'FastAPI', 'Django', 'Flask', 'Node.js', 'NestJS', 'Express.js', 'APIs REST'],
             },
             {
-                label: 'Dados',
-                items: ['PostgreSQL', 'Supabase', 'MySQL', 'MongoDB', 'Firebase/Firestore', 'Prisma ORM', 'Modelagem relacional', 'Migrations'],
-            },
-            {
-                label: 'Arquitetura e produto',
+                label: 'Dados e dashboards',
                 items: [
-                    'SaaS',
-                    'Arquitetura modular',
-                    'RBAC',
-                    'Autenticação',
-                    '2FA/OTP',
-                    'Integrações com terceiros',
-                    'Multiusuário',
-                    'Multi-tenancy',
+                    'PostgreSQL',
+                    'MySQL',
+                    'MongoDB',
+                    'Supabase',
+                    'Firebase/Firestore',
+                    'Prisma ORM',
+                    'Power BI',
+                    'SQL para relatórios',
+                    'Modelagem relacional',
+                    'Migrations',
                 ],
+            },
+            {
+                label: 'Ciclo completo',
+                items: [
+                    'Levantamento de requisitos',
+                    'Backlog e priorização',
+                    'Deploy e implantação',
+                    'Treinamento de usuários',
+                    'Adoção de sistema',
+                    'Sistemas legados',
+                ],
+            },
+            {
+                label: 'Segurança e dados',
+                items: ['JWT', 'OTP/2FA', 'RBAC', 'LGPD', 'Proteção de dados pessoais'],
             },
             {
                 label: 'Pagamentos',
@@ -188,14 +228,15 @@ const pt: Content = {
             },
             {
                 label: 'Em aprofundamento',
-                items: ['Next.js App Router', 'Django REST Framework', 'Zod', 'shadcn/ui', 'Celery', 'Redis/SQS', 'LGPD/GDPR', 'Locust/k6'],
+                items: ['Next.js App Router', 'Django REST Framework', 'Celery', 'Redis/SQS', 'Locust/k6'],
             },
         ],
     },
     experience: {
         eyebrow: 'Experiência profissional',
         title: 'Onde trabalhei',
-        subtitle: 'Produtos corporativos, plataformas SaaS e sistemas de vendas em operação.',
+        subtitle: 'Produtos corporativos, plataformas SaaS, sites em produção e sistemas de vendas.',
+        visitSite: 'Ver site',
         items: [
             {
                 company: 'Fator3',
@@ -233,6 +274,20 @@ const pt: Content = {
                 highlights: [
                     'Desenvolvimento de funcionalidades para plataforma EAD, páginas institucionais e sistemas administrativos.',
                     'Implementação de melhorias de usabilidade e manutenção evolutiva.',
+                ],
+            },
+            {
+                company: 'Duome',
+                role: 'Desenvolvedor WordPress',
+                technologies: ['WordPress', 'PHP', 'MySQL', 'JavaScript', 'Plugins customizados'],
+                highlights: [
+                    'Criação e manutenção de sites em WordPress para clientes de educação e entretenimento.',
+                    'Desenvolvimento de plugins customizados, correção de bugs e melhorias contínuas.',
+                    'Rotinas de manutenção evolutiva e suporte aos sites em produção.',
+                ],
+                links: [
+                    { label: 'educacao.iipc.org', url: 'https://educacao.iipc.org/' },
+                    { label: 'parisfilmes.com.br', url: 'https://www.parisfilmes.com.br/' },
                 ],
             },
             {
@@ -336,7 +391,7 @@ const pt: Content = {
         languagesLabel: 'Idiomas',
         languages: ['Português (nativo)', 'Inglês (fluente)', 'Espanhol (conversação)'],
         waysLabel: 'Forma de trabalho',
-        ways: 'Experiência com Scrum e rotinas por sprint, incluindo Daily, Sprint Planning e Review, acompanhamento de entregas, Git e colaboração com equipes multidisciplinares. Confortável com trabalho assíncrono e atualizações escritas claras.',
+        ways: 'Experiência com Scrum e rotinas por sprint, incluindo Daily, Sprint Planning e Review, acompanhamento de entregas, Git e colaboração com equipes multidisciplinares. Autonomia para se organizar sem supervisão diária, com atualizações escritas claras e comunicação direta com usuários não técnicos.',
     },
     contact: {
         eyebrow: 'Contato',
@@ -346,16 +401,16 @@ const pt: Content = {
         github: 'GitHub',
     },
     footer: {
-        role: 'Engenheiro de Software Fullstack',
+        role: 'Engenheiro de Software Full Cycle',
         builtWith: 'Feito com Laravel, Inertia e React',
     },
 };
 
 const en: Content = {
     meta: {
-        title: 'João Matheus — Fullstack Software Engineer',
+        title: 'João Matheus — Full Cycle Software Engineer',
         description:
-            'Fullstack Software Engineer with 6+ years of experience in React, Next.js, TypeScript, Python/Django, Node.js, Laravel and PostgreSQL.',
+            'Full Cycle Software Engineer with 6+ years in PHP (Laravel), React, PostgreSQL, Power BI and WordPress. From requirements gathering to production deployment.',
         htmlLang: 'en',
     },
     nav: {
@@ -370,8 +425,9 @@ const en: Content = {
         backToTop: 'Back to top',
     },
     hero: {
-        role: 'Software Engineer · Fullstack',
-        headline: '6+ years building and evolving web applications, SaaS platforms, corporate systems and e-commerce.',
+        role: 'Software Engineer · Full Cycle',
+        typed: ['PHP · Laravel', 'React · Next.js', 'PostgreSQL · SQL', 'Python · FastAPI', 'Power BI'],
+        headline: '6+ years taking systems from user discovery to production — with Laravel, React, PostgreSQL and Power BI.',
         ctaProjects: 'View projects',
         ctaContact: 'Get in touch',
         downloadCv: 'Download CV',
@@ -379,14 +435,14 @@ const en: Content = {
     },
     about: {
         eyebrow: 'About',
-        title: 'Product work, corporate systems and code that holds up in production',
+        title: 'Full cycle delivery: from users to production systems',
         paragraphs: [
-            'I work with React, Next.js, TypeScript, Python/Django, Node.js and PostgreSQL, plus REST APIs, authentication, third-party integrations, payments, performance and legacy code maintenance.',
-            'Used to working in existing codebases, following project standards, investigating bugs and delivering features end to end — with Scrum, sprint-based work, frontend/backend integration, data modeling, migrations, deployment and continuous product evolution.',
+            'I own the full cycle: I talk to users, turn their needs into requirements and backlog, build with PHP (Laravel), React and PostgreSQL, deploy on Docker/AWS and support adoption day to day. Power BI dashboards and SQL-tuned reports are part of the delivery.',
+            '6+ years across corporate systems, SaaS and production websites — including WordPress maintenance with custom plugins, payments (PIX, card), authentication (JWT, 2FA) and performance, always with care for personal data (LGPD/GDPR).',
         ],
         stats: [
             { value: '6+', label: 'years of experience' },
-            { value: '8', label: 'companies and products' },
+            { value: '9', label: 'companies and products' },
             { value: '65%', label: 'faster report generation' },
             { value: '3', label: 'languages' },
         ],
@@ -399,31 +455,60 @@ const en: Content = {
         sphereHintTouch: 'Drag to rotate · tap a skill',
         sphereAria: 'Interactive 3D cloud of technical skills',
         sphereIdle: 'All skills',
+        marquee: [
+            'Laravel',
+            'PHP',
+            'React',
+            'Next.js',
+            'TypeScript',
+            'PostgreSQL',
+            'Python',
+            'FastAPI',
+            'Power BI',
+            'Docker',
+            'AWS',
+            'Node.js',
+            'WordPress',
+            'Supabase',
+        ],
         groups: [
             {
                 label: 'Frontend',
-                items: ['React', 'Next.js', 'TypeScript', 'JavaScript', 'Tailwind CSS', 'Vue.js', 'Nuxt.js', 'Vuetify', 'HTML', 'CSS/SCSS'],
+                items: ['React', 'Next.js', 'TypeScript', 'JavaScript', 'Tailwind CSS', 'Vue.js', 'Nuxt.js', 'HTML', 'CSS/SCSS'],
             },
             {
                 label: 'Backend & APIs',
-                items: ['Python', 'Django', 'Flask', 'Node.js', 'NestJS', 'Express.js', 'Laravel', 'PHP', 'REST APIs', 'JWT'],
+                items: ['PHP (Laravel) — 6+ years', 'Laravel', 'Python', 'FastAPI', 'Django', 'Flask', 'Node.js', 'NestJS', 'Express.js', 'REST APIs'],
             },
             {
-                label: 'Data',
-                items: ['PostgreSQL', 'Supabase', 'MySQL', 'MongoDB', 'Firebase/Firestore', 'Prisma ORM', 'Relational modeling', 'Migrations'],
-            },
-            {
-                label: 'Architecture & product',
+                label: 'Data & dashboards',
                 items: [
-                    'SaaS',
-                    'Modular architecture',
-                    'RBAC',
-                    'Authentication',
-                    '2FA/OTP',
-                    'Third-party integrations',
-                    'Multi-user apps',
-                    'Multi-tenancy',
+                    'PostgreSQL',
+                    'MySQL',
+                    'MongoDB',
+                    'Supabase',
+                    'Firebase/Firestore',
+                    'Prisma ORM',
+                    'Power BI',
+                    'SQL for reporting',
+                    'Relational modeling',
+                    'Migrations',
                 ],
+            },
+            {
+                label: 'Full cycle delivery',
+                items: [
+                    'Requirements gathering',
+                    'Backlog & prioritization',
+                    'Deployment',
+                    'User training',
+                    'System adoption',
+                    'Legacy systems',
+                ],
+            },
+            {
+                label: 'Security & data',
+                items: ['JWT', 'OTP/2FA', 'RBAC', 'LGPD/GDPR', 'Personal data protection'],
             },
             {
                 label: 'Payments',
@@ -435,14 +520,15 @@ const en: Content = {
             },
             {
                 label: 'Currently deepening',
-                items: ['Next.js App Router', 'Django REST Framework', 'Zod', 'shadcn/ui', 'Celery', 'Redis/SQS', 'LGPD/GDPR', 'Locust/k6'],
+                items: ['Next.js App Router', 'Django REST Framework', 'Celery', 'Redis/SQS', 'Locust/k6'],
             },
         ],
     },
     experience: {
         eyebrow: 'Professional experience',
         title: 'Where I have worked',
-        subtitle: 'Corporate products, SaaS platforms and sales systems running in production.',
+        subtitle: 'Corporate products, SaaS platforms, live websites and sales systems.',
+        visitSite: 'Visit site',
         items: [
             {
                 company: 'Fator3',
@@ -480,6 +566,20 @@ const en: Content = {
                 highlights: [
                     'Built features for an e-learning platform, institutional pages and administrative systems.',
                     'Delivered usability improvements and ongoing maintenance.',
+                ],
+            },
+            {
+                company: 'Duome',
+                role: 'WordPress Developer',
+                technologies: ['WordPress', 'PHP', 'MySQL', 'JavaScript', 'Custom plugins'],
+                highlights: [
+                    'Created and maintained WordPress sites for education and entertainment clients.',
+                    'Developed custom plugins, fixed bugs and shipped continuous improvements.',
+                    'Ran ongoing maintenance routines and supported the live sites.',
+                ],
+                links: [
+                    { label: 'educacao.iipc.org', url: 'https://educacao.iipc.org/' },
+                    { label: 'parisfilmes.com.br', url: 'https://www.parisfilmes.com.br/' },
                 ],
             },
             {
@@ -579,7 +679,7 @@ const en: Content = {
         languagesLabel: 'Languages',
         languages: ['Portuguese (native)', 'English (fluent)', 'Spanish (conversational)'],
         waysLabel: 'Way of working',
-        ways: 'Experienced with Scrum and sprint-based routines, including Daily, Sprint Planning and Review, delivery tracking, Git workflows and collaboration with multidisciplinary teams. Comfortable working async with clear written updates.',
+        ways: 'Experienced with Scrum and sprint-based routines, including Daily, Sprint Planning and Review, delivery tracking, Git workflows and collaboration with multidisciplinary teams. Autonomous and self-organized without daily supervision, with clear written updates and direct communication with non-technical users.',
     },
     contact: {
         eyebrow: 'Contact',
@@ -589,7 +689,7 @@ const en: Content = {
         github: 'GitHub',
     },
     footer: {
-        role: 'Fullstack Software Engineer',
+        role: 'Full Cycle Software Engineer',
         builtWith: 'Built with Laravel, Inertia and React',
     },
 };
